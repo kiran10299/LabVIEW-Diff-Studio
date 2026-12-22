@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>LabVIEW Diff Studio v7 — Grep, Docs, Instrument Flow, History &amp; NI Snippets</title>
+<style>
+  :root{--bg:#050914;--card:rgba(12,20,38,.90);--border:rgba(56,189,248,.22);--c1:#22d3ee;--c2:#a855f7;--ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--text:#e2e8f0;--muted:#94a3b8}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(circle at 82% 4%,rgba(34,211,238,.12),transparent 38%),radial-gradient(circle at 12% 86%,rgba(168,85,247,.12),transparent 42%),var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;padding:18px;min-height:100vh}
+  .wrap{max-width:1300px;margin:0 auto}
+  header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+  h1{margin:0;font-size:1.58rem;letter-spacing:-.3px}
+  .grad{background:linear-gradient(90deg,var(--c1),var(--c2));-webkit-background-clip:text;color:transparent}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;font:.69rem/1 Consolas,monospace}
+  .pill{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(15,23,42,.8)}
+  .pill.ok{border-color:rgba(16,185,129,.45);color:#6ee7b7}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;backdrop-filter:blur(12px)}
+  .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tab{border:1px solid var(--border);background:rgba(15,23,42,.8);color:var(--muted);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.86rem}
+  .tab.active{background:linear-gradient(135deg,#0891b2,#7c3aed);color:#fff;border-color:transparent}
+  .res-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;border-bottom:1px solid rgba(148,163,184,.18);padding-bottom:10px}
+  .rtab{border:1px solid var(--border);background:rgba(4,9,20,.6);color:var(--muted);padding:8px 15px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.84rem;transition:.14s}
+  .rtab:hover{color:#fff;border-color:var(--c1)}
+  .rtab.active{background:rgba(34,211,238,.18);color:#67e8f9;border-color:var(--c1)}
+  .drops{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .drop{border:2px dashed rgba(56,189,248,.38);border-radius:14px;padding:22px;text-align:center;background:rgba(4,9,20,.55);cursor:pointer;transition:.16s}
+  .drop:hover,.drop.over{border-color:var(--c1);background:rgba(34,211,238,.08)}
+  .drop b{display:block;color:#67e8f9;margin-bottom:4px}
+  .drop small{color:var(--muted)}
+  input[type=text],select{width:100%;background:rgba(4,9,20,.9);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px 12px;font:500 .86rem Consolas,monospace;outline:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button.btn{border:1px solid rgba(56,189,248,.36);background:#172844;color:var(--text);padding:9px 14px;border-radius:10px;font-weight:700;cursor:pointer;font-size:.84rem}
+  button.btn:hover{border-color:var(--c1);background:#1e3a5f}
+  button.primary{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
+  button.ok{background:#065f46;border-color:#10b981;color:#d1fae5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:12px}
+  .kpi{background:rgba(4,9,20,.68);border:1px solid var(--border);border-radius:12px;padding:11px;text-align:center}
+  .kpi b{display:block;font-size:1.25rem;color:#67e8f9}
+  .kpi small{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.5px}
+  .risk{padding:14px 16px;border-radius:14px;font-weight:600;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .risk.high{background:rgba(127,29,29,.45);border:1px solid rgba(239,68,68,.55);color:#fecaca}
+  .risk.medium{background:rgba(120,53,15,.45);border:1px solid rgba(245,158,11,.55);color:#fde68a}
+  .risk.low,.risk.none{background:rgba(6,78,59,.45);border:1px solid rgba(16,185,129,.55);color:#a7f3d0}
+  .badge{padding:2px 8px;border-radius:99px;font:700 .68rem Consolas,monospace;text-transform:uppercase}
+  .b-critical,.b-removed{background:rgba(239,68,68,.22);color:#fca5a5}
+  .b-behavioral,.b-modified{background:rgba(245,158,11,.22);color:#fde68a}
+  .b-added,.b-same,.b-info{background:rgba(16,185,129,.2);color:#6ee7b7}
+  .b-arch{background:rgba(168,85,247,.22);color:#d8b4fe;border:1px solid rgba(168,85,247,.4)}
+  .vi-hdr{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .vi-icon{width:54px;height:54px;border-radius:10px;border:1px solid var(--border);background:#fff;image-rendering:pixelated;object-fit:contain;flex:0 0 auto}
+  .vi-icon-ph{width:54px;height:54px;border-radius:10px;border:1px solid var(--border);background:linear-gradient(135deg,#0f172a,#1e293b);display:grid;place-items:center;font:700 .8rem Consolas,monospace;color:#67e8f9;flex:0 0 auto}
+  .sub-lbl{font:700 .72rem Consolas,monospace;color:#67e8f9;text-transform:uppercase;letter-spacing:.6px;margin:10px 0 5px}
+  .chip{display:inline-block;padding:3px 8px;margin:2px;border-radius:6px;background:rgba(30,41,59,.88);border:1px solid rgba(148,163,184,.2);color:#e2e8f0;font:500 .75rem Consolas,monospace}
+  .chip-proto{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.36);color:#67e8f9}
+  .chip-add{display:inline-block;padding:3px 8px;margin:2px;border-radius:6px;background:rgba(16,185,129,.18);color:#6ee7b7;font:600 .75rem Consolas,monospace}
+  .chip-rem{display:inline-block;padding:3px 8px;margin:2px;border-radius:6px;background:rgba(239,68,68,.18);color:#fca5a5;font:600 .75rem Consolas,monospace}
+  .chip-eq{display:inline-block;padding:3px 8px;margin:2px;border-radius:6px;background:rgba(148,163,184,.14);color:#cbd5e1;font:500 .75rem Consolas,monospace}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-bottom:10px;align-items:center}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:middle}
+  .svg-box{background:#02060d;border:1px solid var(--border);border-radius:12px;padding:12px;overflow:auto;min-height:240px}
+  .stage-card{background:rgba(4,9,20,.65);border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:12px;margin-bottom:10px}
+  .stage-card.chg{border-color:rgba(245,158,11,.45)}
+  .stage-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;color:#67e8f9}
+  .bar-wrap{height:8px;background:rgba(148,163,184,.15);border-radius:99px;overflow:hidden;min-width:90px}
+  .bar-a{height:100%;background:#38bdf8}
+  .bar-b{height:100%;background:#a855f7}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  th,td{padding:8px 10px;border-bottom:1px solid rgba(148,163,184,.14);text-align:left;vertical-align:top}
+  th{color:#67e8f9;font-size:.72rem;text-transform:uppercase;letter-spacing:.6px}
+  code{color:#a5f3fc;font-family:Consolas,monospace}
+  .finding{padding:10px 12px;border-radius:10px;background:rgba(4,9,20,.6);border:1px solid rgba(148,163,184,.14);margin-bottom:8px}
+  .snip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
+  .snip-card{background:#02060d;border:1px solid var(--border);border-radius:10px;padding:8px}
+  .snip-card img{width:100%;border-radius:6px;background:#fff}
+  pre{background:#02060d;border:1px solid var(--border);border-radius:10px;padding:12px;overflow:auto;max-height:360px;font:500 .78rem Consolas,monospace;white-space:pre-wrap}
+  .hide{display:none!important}
+  h3{margin:0 0 10px;font-size:1.02rem;color:#67e8f9}
+  .note-box{background:rgba(34,211,238,.07);border-left:3px solid var(--c1);padding:8px 12px;border-radius:6px;font-size:.83rem;margin:6px 0;color:#cbd5e1}
+  .grade{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;font:800 1.1rem 'Segoe UI',sans-serif}
+  .g-good{background:rgba(16,185,129,.22);border:1px solid #10b981;color:#6ee7b7}
+  .g-mid{background:rgba(245,158,11,.22);border:1px solid #f59e0b;color:#fde68a}
+  .g-bad{background:rgba(239,68,68,.22);border:1px solid #ef4444;color:#fca5a5}
+  .p-P0{background:rgba(239,68,68,.28);color:#fecaca;border:1px solid rgba(239,68,68,.55)}
+  .p-P1{background:rgba(245,158,11,.24);color:#fde68a;border:1px solid rgba(245,158,11,.5)}
+  .p-P2{background:rgba(34,211,238,.2);color:#a5f3fc;border:1px solid rgba(34,211,238,.4)}
+  .st-fail{background:rgba(239,68,68,.24);color:#fca5a5}
+  .st-warn{background:rgba(245,158,11,.24);color:#fde68a}
+  .st-pass{background:rgba(16,185,129,.2);color:#6ee7b7}
+  .st-info{background:rgba(148,163,184,.2);color:#cbd5e1}
+  .pair-card{background:rgba(4,9,20,.72);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px;transition:.14s}
+  .pair-card:hover{border-color:var(--c1);box-shadow:0 0 18px rgba(34,211,238,.12)}
+  .pair-card img{width:100%;max-height:420px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid rgba(148,163,184,.3);cursor:zoom-in}
+  .pair-card.rev-flagged{border-color:#ef4444;background:rgba(127,29,29,.22)}
+  .pair-card.rev-approved{border-color:#10b981;background:rgba(6,78,59,.18)}
+  mark{background:rgba(245,158,11,.38);color:#fef3c7;padding:0 2px;border-radius:3px}
+  details.grep-file{background:rgba(4,9,20,.65);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+  details.grep-file summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600}
+  textarea{width:100%;background:rgba(4,9,20,.9);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 10px;font:500 .8rem 'Segoe UI',sans-serif;resize:vertical}
+  .lb-back{position:fixed;inset:0;background:rgba(2,6,14,.92);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(10px)}
+  .lb-card{width:100%;max-width:1280px;max-height:94vh;overflow:auto;background:#0a1326;border:1px solid var(--c1);border-radius:16px;padding:16px}
+  .swipe-wrap{position:relative;overflow:hidden;border-radius:10px;background:#fff;margin:0 auto;max-width:1100px;min-height:180px}
+  .swipe-wrap img{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#fff}
+  .swipe-top{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden}
+  .swipe-line{position:absolute;top:0;bottom:0;width:2px;background:#22d3ee;box-shadow:0 0 8px #22d3ee;pointer-events:none}
+  .danger-row{background:rgba(239,68,68,.16);color:#fecaca}
+  @media(max-width:860px){.drops,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span class="grad">LabVIEW Diff Studio v7</span></h1>
+      <div style="color:var(--muted);font-size:.86rem">LabVIEW Grep, Instrument Flowcharts, Project Docs (<code>.md</code> + <code>.html</code>), SQLite History, Blast Radius, Git Diff, VI Analyzer &amp; NI Snippets.</div>
+    </div>
+    <div class="tools" id="toolBadges"><span class="pill">Detecting NI tools…</span></div>
+  </header>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="setMode('upload',this)">Drag &amp; Drop 2 Files</button>
+      <button class="tab" onclick="setMode('paths',this)">Local Paths (+ NI Snippets)</button>
+      <button class="tab" onclick="setMode('git',this)">Git Diff</button>
+      <button class="tab" onclick="setMode('folders',this)">Compare 2 Folders</button>
+      <button class="tab" onclick="setMode('single',this)">Explain Single VI</button>
+      <button class="tab" onclick="setMode('impact',this)">Project Impact</button>
+      <button class="tab" onclick="setMode('grep',this)">LabVIEW Grep</button>
+      <button class="tab" onclick="setMode('docs',this)">Project Docs</button>
+      <button class="tab" onclick="setMode('history',this)">History</button>
+      <button class="btn ok" style="margin-left:auto" onclick="loadSample()">Sample ATE Diff</button>
+    </div>
+
+    <div id="mode-upload">
+      <div class="drops">
+        <div class="drop" id="dropA" onclick="fileA.click()"><b>VI-A (Base / Old)</b><small id="lblA">Drop .vi / .ctl / .lvproj / .lvlib or click</small><input id="fileA" type="file" hidden accept=".vi,.ctl,.vit,.ctt,.lvproj,.lvlib,.lvclass,.xml" /></div>
+        <div class="drop" id="dropB" onclick="fileB.click()"><b>VI-B (Target / New)</b><small id="lblB">Drop .vi / .ctl / .lvproj / .lvlib or click</small><input id="fileB" type="file" hidden accept=".vi,.ctl,.vit,.ctt,.lvproj,.lvlib,.lvclass,.xml" /></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" onclick="compareUploads()">Run Deep v3 Analysis &amp; Flowcharts</button>
+        <span style="color:var(--muted);font-size:.82rem">100% local &amp; zero LabVIEW license needed for binary parsing, flowcharts, Enums, types &amp; code explanation!</span>
+      </div>
+    </div>
+
+    <div id="mode-paths" class="hide">
+      <div class="grid2">
+        <div><label style="font-size:.8rem;color:var(--muted)">Path to VI-A</label><input id="pathA" type="text" placeholder="C:\Program Files\National Instruments\LabVIEW 2025\examples\..." /></div>
+        <div><label style="font-size:.8rem;color:var(--muted)">Path to VI-B</label><input id="pathB" type="text" placeholder="C:\Program Files\National Instruments\LabVIEW 2025\examples\..." /></div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" onclick="comparePaths()">Deep Analyze Local Paths</button>
+        <button class="btn" onclick="openLVCompare()">Launch Native NI LVCompare</button>
+        <button class="btn ok" onclick="generateNiReport()">Generate Original NI Report + Snippets</button>
+        <select id="lvSelect" style="width:auto;min-width:190px"><option value="">Auto-select open LabVIEW</option></select>
+      </div>
+      <div class="row" style="margin-top:8px;font-size:.82rem;color:#cbd5e1">
+        <label style="cursor:pointer"><input type="checkbox" id="chkFuncOnly" checked /> Functional-Only NI Diff (<code>-d -nofppos -nobdcosm -noattr</code> — 10× faster, no cosmetic crash!)</label>
+        <label style="cursor:pointer"><input type="checkbox" id="chkAutoLv" checked /> Auto-launch LabVIEW if port closed</label>
+      </div>
+    </div>
+
+    <div id="mode-git" class="hide">
+      <div class="grid2" style="grid-template-columns:1fr auto;align-items:end">
+        <div><label style="font-size:.8rem;color:var(--muted)">Git Repository Path (read-only: never modifies your repo)</label><input id="gitRepo" type="text" placeholder="C:\Projects\MyATE" /></div>
+        <button class="btn primary" onclick="loadGitRepo()">Load Branches &amp; Commits</button>
+      </div>
+      <div id="gitControls" class="hide" style="margin-top:12px">
+        <div class="grid2">
+          <div><label style="font-size:.8rem;color:var(--muted)">Base Ref (Old / A)</label><select id="gitRefA"></select></div>
+          <div><label style="font-size:.8rem;color:var(--muted)">Target Ref (New / B)</label><select id="gitRefB"></select></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn ok" onclick="listGitChanges()">List Changed LabVIEW Files</button></div>
+        <div id="gitFilesOut" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <div id="mode-folders" class="hide">
+      <div class="grid2">
+        <div><label style="font-size:.8rem;color:var(--muted)">Folder A (Base)</label><input id="dirA" type="text" placeholder="D:\Project_v1" /></div>
+        <div><label style="font-size:.8rem;color:var(--muted)">Folder B (New)</label><input id="dirB" type="text" placeholder="D:\Project_v2" /></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn primary" onclick="compareFolders()">Scan Both Folders</button></div>
+      <div id="folderOut" style="margin-top:12px"></div>
+    </div>
+
+    <div id="mode-grep" class="hide">
+      <div class="grid2" style="grid-template-columns:1fr 1fr auto;align-items:end">
+        <div><label style="font-size:.8rem;color:var(--muted)">LabVIEW Project Folder (read-only binary search)</label><input id="grepFolder" type="text" placeholder="C:\Projects\MyATE" /></div>
+        <div><label style="font-size:.8rem;color:var(--muted)">Search Query (e.g. 502, kernel32, COM4, HUMIDITY)</label><input id="grepQuery" type="text" placeholder="port (502) or kernel32 or OUTP ON" onkeydown="if(event.key==='Enter')runGrep()" /></div>
+        <button class="btn primary" onclick="runGrep()">Search VIs</button>
+      </div>
+      <div class="row" style="margin-top:8px;font-size:.8rem;color:#cbd5e1;gap:14px">
+        <label><input type="checkbox" id="grepRegex" /> Regex</label>
+        <label><input type="checkbox" id="grepCase" /> Case-sensitive</label>
+        <span style="color:var(--muted)">Sections:</span>
+        <label><input type="checkbox" class="grep-sec" value="BDHb" checked /> BDHb</label>
+        <label><input type="checkbox" class="grep-sec" value="FPHb" checked /> FPHb</label>
+        <label><input type="checkbox" class="grep-sec" value="STRG" checked /> STRG</label>
+        <label><input type="checkbox" class="grep-sec" value="VCTP" checked /> VCTP</label>
+        <label><input type="checkbox" class="grep-sec" value="LIvi" checked /> LIvi</label>
+        <label><input type="checkbox" class="grep-sec" value="LIbd" checked /> LIbd</label>
+        <label><input type="checkbox" class="grep-sec" value="XML" checked /> XML</label>
+        <label><input type="checkbox" class="grep-sec" value="NAME" checked /> Name</label>
+      </div>
+    </div>
+
+    <div id="mode-docs" class="hide">
+      <div class="grid2" style="grid-template-columns:1fr auto;align-items:end">
+        <div><label style="font-size:.8rem;color:var(--muted)">Project Folder to Document (read-only; writes .md + .html under app docs_output/)</label><input id="docsFolder" type="text" placeholder="C:\Projects\MyATE" /></div>
+        <button class="btn primary" onclick="runGenerateDocs()">Generate Detailed .md + .html Docs</button>
+      </div>
+    </div>
+
+    <div id="mode-history" class="hide">
+      <div class="grid2" style="grid-template-columns:1fr auto;align-items:end">
+        <div><label style="font-size:.8rem;color:var(--muted)">Filter History by VI name or path</label><input id="histQ" type="text" placeholder="PowerSupply or ATE or single" onkeydown="if(event.key==='Enter')loadHistory()" /></div>
+        <button class="btn primary" onclick="loadHistory()">Refresh History</button>
+      </div>
+    </div>
+
+    <div id="mode-single" class="hide">
+      <div class="grid2">
+        <div class="drop" id="dropSingle" onclick="fileSingle.click()" style="padding:16px"><b>Drop Single Legacy .vi / .ctl</b><small id="lblSingle">Or enter its full disk path on the right</small><input id="fileSingle" type="file" hidden accept=".vi,.ctl,.vit,.ctt,.lvproj,.lvlib,.lvclass,.xml" /></div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:8px">
+          <label style="font-size:.8rem;color:var(--muted)">OR Full Local Path to One VI</label>
+          <input id="singlePath" type="text" placeholder="C:\Projects\MyATE\Main.vi" />
+          <div class="row">
+            <button class="btn primary" onclick="analyzeSinglePath()">Explain &amp; Audit Local VI</button>
+            <button class="btn" onclick="analyzeSingleUpload()">Explain Uploaded VI</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mode-impact" class="hide">
+      <div class="grid2" style="grid-template-columns:1fr auto;align-items:end">
+        <div><label style="font-size:.8rem;color:var(--muted)">LabVIEW Project Folder (scans all .vi / .ctl recursively, read-only)</label><input id="impactFolder" type="text" placeholder="C:\Projects\MyATE" /></div>
+        <button class="btn primary" onclick="runProjectImpact()">Scan Blast Radius &amp; Callers</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="statusBar" class="hide card" style="padding:12px 16px;color:#67e8f9"></div>
+
+  <!-- SINGLE-VI EXPLAIN & AUDIT AREA -->
+  <div id="singleArea" class="hide">
+    <div id="singleKpi" class="kpi-row"></div>
+    <div class="card">
+      <div class="res-tabs">
+        <button class="rtab active" onclick="setSingleTab('s-overview',this)">VI Summary &amp; Spaghetti</button>
+        <button class="rtab" onclick="setSingleTab('s-inst',this)">Instruments &amp; Protocols</button>
+        <button class="rtab" onclick="setSingleTab('s-flow',this)">Execution Flowchart</button>
+        <button class="rtab" onclick="setSingleTab('s-walk',this)">5-Stage Walkthrough</button>
+        <button class="rtab" onclick="setSingleTab('s-vian',this)">VI Analyzer (27 Checks)</button>
+        <button class="rtab" onclick="setSingleTab('s-refactor',this)">De-Spaghetti Plan</button>
+        <button class="btn ok" style="margin-left:auto;padding:5px 10px;font-size:.76rem" onclick="downloadSingleDocs('md')">Download VI Docs (.md)</button>
+        <button class="btn" style="padding:5px 10px;font-size:.76rem" onclick="downloadSingleDocs('html')">(.html)</button>
+      </div>
+      <div id="s-overview"></div>
+      <div id="s-inst" class="hide"></div>
+      <div id="s-flow" class="hide"><div class="svg-box" id="sFlowSvg"></div><pre id="sFlowMermaid" style="margin-top:10px"></pre></div>
+      <div id="s-walk" class="hide"></div>
+      <div id="s-vian" class="hide"></div>
+      <div id="s-refactor" class="hide"></div>
+    </div>
+  </div>
+
+  <!-- LABVIEW GREP AREA -->
+  <div id="grepArea" class="hide">
+    <div class="card">
+      <h3>LabVIEW Binary Grep Results</h3>
+      <div id="grepMeta" style="font-size:.82rem;color:#94a3b8;margin-bottom:8px"></div>
+      <div id="grepOut"></div>
+    </div>
+  </div>
+
+  <!-- PROJECT DOCS AREA -->
+  <div id="docsArea" class="hide">
+    <div class="card">
+      <h3>Generated Project Documentation (.md + Self-Contained .html)</h3>
+      <div id="docsOut"></div>
+    </div>
+  </div>
+
+  <!-- HISTORY & TRENDS AREA -->
+  <div id="historyArea" class="hide">
+    <div class="card">
+      <h3>Saved Diff &amp; Audit History (SQLite)</h3>
+      <div id="trendBox" class="hide stage-card" style="margin-bottom:12px"></div>
+      <div style="overflow:auto"><table><thead><tr><th>Date</th><th>Kind</th><th>VI-A → VI-B</th><th>Risk</th><th>Health A→B</th><th>Spaghetti</th><th>Actions</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- PROJECT IMPACT / BLAST-RADIUS AREA -->
+  <div id="impactArea" class="hide">
+    <div id="impactKpi" class="kpi-row"></div>
+    <div class="card">
+      <h3>Project Dependency Map (Top-Level → Mid-Tier → Leaf / TypeDefs)</h3>
+      <div class="svg-box" id="impactSvg"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px">
+        <h3 style="margin:0">Who Calls This VI? (Click Any Row for Blast Radius)</h3>
+        <input id="impactSearch" type="text" placeholder="Filter VI or .ctl name…" style="max-width:260px" oninput="renderImpactTable()" />
+      </div>
+      <div id="impactDrawer" class="hide stage-card" style="border-color:rgba(34,211,238,.55);margin-bottom:12px"></div>
+      <div style="overflow:auto;max-height:460px"><table id="impactTbl"><thead><tr><th>Name</th><th>Kind</th><th>Direct Callers</th><th>Blast Radius</th><th>Calls</th><th>LV</th><th>Size (KB)</th><th>Action</th></tr></thead><tbody id="impactBody"></tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Missing External Dependencies</h3><div id="impactMissing" style="max-height:260px;overflow:auto"></div></div>
+      <div class="card"><h3>Circular Dependencies</h3><div id="impactCycles" style="max-height:260px;overflow:auto"></div></div>
+    </div>
+  </div>
+
+  <div id="reportArea" class="hide">
+    <div id="riskBanner" class="risk high"></div>
+    <div id="kpiRow" class="kpi-row"></div>
+
+    <div class="card">
+      <div class="res-tabs">
+        <button class="rtab active" onclick="setResTab('overview',this)">Overview &amp; Diff</button>
+        <button class="rtab" onclick="setResTab('analyzer',this)">VI Analyzer</button>
+        <button class="rtab" onclick="setResTab('improve',this)">Modify &amp; Improvise</button>
+        <button class="rtab" onclick="setResTab('instruments',this)">Instruments &amp; Protocols</button>
+        <button class="rtab" onclick="setResTab('flowcharts',this)">Visual Flowcharts</button>
+        <button class="rtab" onclick="setResTab('callgraph',this)">SubVI Call Graph</button>
+        <button class="rtab" onclick="setResTab('walkthrough',this)">5-Stage Explanation</button>
+        <button class="rtab" onclick="setResTab('internals',this)">Enums, Types &amp; Internals</button>
+        <button class="rtab" onclick="setResTab('snippets',this)">Original NI Snippets</button>
+      </div>
+
+      <!-- TAB 1: OVERVIEW -->
+      <div id="rt-overview">
+        <div class="grid2">
+          <div id="cardA" class="stage-card"></div>
+          <div id="cardB" class="stage-card"></div>
+        </div>
+        <div id="blastRadiusBox" style="margin-top:12px"></div>
+        <div id="ateSheetBox" style="margin-top:12px"></div>
+        <div id="deepMatrix" style="margin-top:12px"></div>
+        <div class="grid2" style="margin-top:12px">
+          <div><h3>Key Findings (Root Differences)</h3><div id="findingsBox"></div></div>
+          <div>
+            <h3>Pre-Deploy Debug Checklist</h3><ul id="checkBox" style="padding-left:18px;margin:6px 0;font-size:.87rem;line-height:1.65"></ul>
+            <div class="row" style="margin-top:10px">
+              <button class="btn primary" onclick="runExplain(false)">Offline Architect Review</button>
+              <button class="btn" onclick="runExplain(true)">Ask AI Architect (Cloud)</button>
+            </div>
+            <div id="explainBox" class="hide" style="margin-top:10px"><pre id="explainPre"></pre></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: VI ANALYZER -->
+      <div id="rt-analyzer" class="hide">
+        <div class="grid2" style="margin-bottom:12px">
+          <div class="stage-card" id="vianHdrA"></div>
+          <div class="stage-card" id="vianHdrB"></div>
+        </div>
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="sub-lbl" style="margin:0">Built-in VI Analyzer Checks (Block Diagram · Front Panel · Documentation · Performance · Portability)</div>
+          <div class="row" style="gap:6px">
+            <button class="btn" style="padding:5px 10px;font-size:.76rem" onclick="filterVian('all')">All</button>
+            <button class="btn" style="padding:5px 10px;font-size:.76rem;color:#fca5a5" onclick="filterVian('fail')">Fail</button>
+            <button class="btn" style="padding:5px 10px;font-size:.76rem;color:#fde68a" onclick="filterVian('warn')">Warn</button>
+            <button class="btn" style="padding:5px 10px;font-size:.76rem;color:#6ee7b7" onclick="filterVian('pass')">Pass</button>
+          </div>
+        </div>
+        <div id="vianTable"></div>
+        <div class="stage-card" style="margin-top:14px">
+          <h3 style="margin-top:0">Official NI VI Analyzer Toolkit (<code>RunVIAnalyzer</code> — 80+ Deep Wire/Coercion Tests)</h3>
+          <div style="font-size:.81rem;color:var(--muted);margin-bottom:8px">Provide any saved <code>.viancfg</code> config file to run NI's native engine via <code>LabVIEWCLI</code> right inside this dashboard.</div>
+          <div class="grid2" style="grid-template-columns:1fr auto;align-items:end">
+            <input id="vianCfgPath" type="text" placeholder="C:\Projects\my_rules.viancfg" />
+            <button class="btn ok" onclick="runNativeVian()">Run Official NI VI Analyzer</button>
+          </div>
+          <div id="vianNativeOut" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <!-- TAB: MODIFY & IMPROVISE PLAN -->
+      <div id="rt-improve" class="hide">
+        <h3>Actionable Modification &amp; Improvisation Roadmap (P0 Safety → P1 Bugs → P2 Refactor)</h3>
+        <div style="color:var(--muted);font-size:.83rem;margin-bottom:12px">Real, code-grounded recommendations tailored directly to the differences and VI Analyzer findings between VI-A and VI-B.</div>
+        <div id="improveBox"></div>
+      </div>
+
+      <!-- TAB: INSTRUMENTS & PROTOCOLS -->
+      <div id="rt-instruments" class="hide">
+        <h3>Instrument Protocols, Device Detection &amp; Communication Flow</h3>
+        <div id="instDiffBox" style="margin-bottom:12px"></div>
+        <div class="grid2">
+          <div><div class="sub-lbl" style="margin-top:0">VI-A Instrument Flow</div><div class="svg-box" id="instSvgA"></div></div>
+          <div><div class="sub-lbl" style="margin-top:0">VI-B Instrument Flow</div><div class="svg-box" id="instSvgB"></div></div>
+        </div>
+        <div id="instCardsBox" class="grid2" style="margin-top:12px"></div>
+        <div class="grid2" style="margin-top:12px">
+          <div><div class="sub-lbl">VI-A Mermaid sequenceDiagram</div><pre id="instMmA"></pre></div>
+          <div><div class="sub-lbl">VI-B Mermaid sequenceDiagram</div><pre id="instMmB"></pre></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: VISUAL FLOWCHARTS -->
+      <div id="rt-flowcharts" class="hide">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="legend" style="margin:0">
+            <span><i class="dot" style="background:#22c55e"></i>Added in VI-B</span>
+            <span><i class="dot" style="background:#f59e0b"></i>Modified</span>
+            <span><i class="dot" style="background:#f43f5e"></i>Removed from VI-A</span>
+            <span><i class="dot" style="background:#38bdf8"></i>Unchanged</span>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="zoomSvg(-0.15)">− Zoom</button>
+            <button class="btn" onclick="zoomSvg(0.15)">+ Zoom</button>
+            <button class="btn" onclick="zoomReset()">Reset</button>
+            <button class="btn" onclick="downloadSvg('a')">Download VI-A SVG</button>
+            <button class="btn" onclick="downloadSvg('b')">Download VI-B SVG</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div><div class="sub-lbl" id="fcTitleA">VI-A Execution Flowchart</div><div class="svg-box" id="fcBoxA"></div></div>
+          <div><div class="sub-lbl" id="fcTitleB">VI-B Execution Flowchart</div><div class="svg-box" id="fcBoxB"></div></div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="sub-lbl">Mermaid Source (for GitHub PR / Dev.to)</div>
+          <div class="grid2"><pre id="mmA"></pre><pre id="mmB"></pre></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SUBVI CALL GRAPH -->
+      <div id="rt-callgraph" class="hide">
+        <div class="row" style="justify-content:space-between;margin-bottom:10px">
+          <div class="legend" style="margin:0">
+            <span><i class="dot" style="background:#22c55e"></i>Added Dependency</span>
+            <span><i class="dot" style="background:#f59e0b"></i>Call Count Changed (×N)</span>
+            <span><i class="dot" style="background:#f43f5e"></i>Removed Dependency</span>
+            <span><i class="dot" style="background:#38bdf8"></i>Shared</span>
+          </div>
+          <button class="btn" onclick="downloadSvg('cg')">Download Call Graph SVG</button>
+        </div>
+        <div class="svg-box" id="cgBox"></div>
+        <div class="grid2" style="margin-top:12px">
+          <div><div class="sub-lbl">VI-A Linker Inventory</div><div id="linkerA"></div></div>
+          <div><div class="sub-lbl">VI-B Linker Inventory</div><div id="linkerB"></div></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: 5-STAGE CODE EXPLANATION -->
+      <div id="rt-walkthrough" class="hide">
+        <div id="stageBox"></div>
+        <div class="grid2" style="margin-top:12px">
+          <div><div class="sub-lbl">VI-A Author Block Diagram Comments</div><div id="cmtA"></div></div>
+          <div><div class="sub-lbl">VI-B Author Block Diagram Comments</div><div id="cmtB"></div></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: ENUMS, TYPES & INTERNALS -->
+      <div id="rt-internals" class="hide">
+        <h3>Enum &amp; State Machine Definitions Diff (<code>VCTP</code>)</h3>
+        <div id="enumBox" style="margin-bottom:14px"></div>
+        <div class="grid2">
+          <div><h3>Data Type Distribution (<code>VCTP</code>)</h3><div id="typeBox"></div></div>
+          <div><h3>Typed Signals (<code>VCTP</code>)</h3><div id="sigBox"></div></div>
+        </div>
+        <h3 style="margin-top:14px">RSRC Binary Section Diff</h3>
+        <div style="overflow:auto"><table><thead><tr><th>Section</th><th>Meaning</th><th>Status</th><th>VI-A (Bytes)</th><th>VI-B (Bytes)</th><th>Delta</th></tr></thead><tbody id="secBody"></tbody></table></div>
+        <div id="xmlBox" class="hide" style="margin-top:14px"><h3>XML Structural Unified Diff</h3><pre id="xmlPre"></pre></div>
+      </div>
+
+      <!-- TAB 6: ORIGINAL NI SNIPPETS -->
+      <div id="rt-snippets" class="hide">
+        <div class="row" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div><h3>Original NI Block Diagram &amp; Front Panel Snippets (<code>LabVIEWCLI CreateComparisonReport</code>)</h3><div style="color:var(--muted);font-size:.82rem">Uses exact <code>-LabVIEWPath</code> + <code>-PortNumber</code> from <code>LabVIEW.ini</code> (e.g. 3363 for LV 2025, 3364 for LV 2023) to capture real NI side-by-side PNG screenshots &amp; object-level change lists. Works on both <b>Local Paths</b> and <b>Drag &amp; Drop</b>!</div></div>
+          <div class="row">
+            <button class="btn" onclick="openLVCompare()">Open Native LVCompare</button>
+            <button class="btn ok" onclick="generateNiReport()">Generate Original NI Report + Snippets</button>
+          </div>
+        </div>
+        <div id="niSnipOut" style="color:var(--muted);font-size:.84rem;margin-top:12px">Click <b>Generate Original NI Report + Snippets</b> to extract real NI LabVIEW screenshots (takes ~12–30s when LabVIEW is open).</div>
+      </div>
+    </div>
+
+    <div class="card row" style="justify-content:flex-end">
+      <button class="btn" onclick="exportFile('html')">Export HTML (with SVG Flowcharts)</button>
+      <button class="btn" onclick="exportFile('md')">Export Markdown PR (+ Mermaid)</button>
+      <button class="btn" onclick="exportJson()">Export JSON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let CURRENT = null, FILE_A = null, FILE_B = null, SVG_ZOOM = 1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const chips = (arr, cls='chip') => (arr && arr.length) ? arr.map(x => `<span class="${cls}">${esc(x)}</span>`).join('') : `<span style="color:var(--muted);font-size:.8rem">None detected</span>`;
+function showStatus(msg){ $('statusBar').classList.remove('hide'); $('statusBar').textContent = msg; }
+function hideStatus(){ $('statusBar').classList.add('hide'); }
+
+function hideAllAreas(){
+  ['reportArea','singleArea','impactArea','grepArea','docsArea','historyArea'].forEach(id => { const el=$(id); if(el) el.classList.add('hide'); });
+}
+function setMode(m, btn){
+  document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  ['upload','paths','git','folders','single','impact','grep','docs','history'].forEach(k => { const el=$('mode-'+k); if(el) el.classList.toggle('hide', k!==m); });
+  hideAllAreas();
+  if (m === 'history') loadHistory();
+}
+function setSingleTab(t, btn){
+  btn.parentElement.querySelectorAll('.rtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['s-overview','s-inst','s-flow','s-walk','s-vian','s-refactor'].forEach(k => $(k).classList.toggle('hide', k!==t));
+}
+const RES_TABS = ['overview','analyzer','improve','instruments','flowcharts','callgraph','walkthrough','internals','snippets'];
+function setResTab(t, btn){
+  document.querySelectorAll('.res-tabs .rtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  RES_TABS.forEach(k => $('rt-'+k).classList.toggle('hide', k!==t));
+}
+function activateResTab(name){
+  const idx = RES_TABS.indexOf(name);
+  const btns = document.querySelectorAll('#reportArea .res-tabs .rtab');
+  if (idx >= 0 && btns[idx]) setResTab(name, btns[idx]);
+}
+
+function zoomSvg(d){ SVG_ZOOM = Math.max(0.5, Math.min(2.4, SVG_ZOOM + d)); applyZoom(); }
+function zoomReset(){ SVG_ZOOM = 1; applyZoom(); }
+function applyZoom(){
+  ['fcBoxA','fcBoxB'].forEach(id => {
+    const svg = $(id).querySelector('svg');
+    if (svg) svg.style.transform = `scale(${SVG_ZOOM})`, svg.style.transformOrigin = 'top center';
+  });
+}
+function downloadSvg(which){
+  if (!CURRENT?.flowcharts) return;
+  const content = which==='a' ? CURRENT.flowcharts.svg_a : (which==='b' ? CURRENT.flowcharts.svg_b : CURRENT.flowcharts.call_graph_svg);
+  const name = which==='cg' ? 'labview_call_graph.svg' : `labview_flowchart_${which}.svg`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], {type:'image/svg+xml'}));
+  a.download = name; a.click();
+}
+
+function bindDrop(id, inp, lbl, setter){
+  const el = $(id);
+  $(inp).addEventListener('change', e => { const f = e.target.files[0]; if (f){ setter(f); $(lbl).textContent = `${f.name} (${(f.size/1024).toFixed(1)} KB)`; }});
+  el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f){ setter(f); $(lbl).textContent = `${f.name} (${(f.size/1024).toFixed(1)} KB)`; }});
+}
+bindDrop('dropA','fileA','lblA', f => FILE_A = f);
+bindDrop('dropB','fileB','lblB', f => FILE_B = f);
+
+async function initTools(){
+  try {
+    const h = await (await fetch('/api/health')).json();
+    const t = h.ni_tools;
+    $('toolBadges').innerHTML = `
+      <span class="pill ok">v${esc(h.version)}</span>
+      <span class="pill ${t.lvcompare_available?'ok':''}">LVCompare: ${t.lvcompare_available?'READY':'N/A'}</span>
+      <span class="pill ${t.labview_cli_available?'ok':''}">LabVIEWCLI: ${t.labview_cli_available?'READY':'N/A'}</span>
+      ${t.labview_versions.map(v=>`<span class="pill ${v.port_open?'ok':''}">${esc(v.label)} · :${v.port} ${v.port_open?'OPEN':'OFF'}</span>`).join('')}
+    `;
+    const sel = $('lvSelect');
+    sel.innerHTML = '<option value="">Auto-select open LabVIEW</option>';
+    t.labview_versions.forEach(v => { const o = document.createElement('option'); o.value = v.path; o.textContent = `${v.label} (:${v.port}${v.port_open?' OPEN':''})`; sel.appendChild(o); });
+  } catch(e){}
+}
+
+const fileToB64 = f => new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(f); });
+
+async function compareUploads(){
+  if (!FILE_A || !FILE_B) return showStatus('Select or drop both VI-A and VI-B files first.');
+  showStatus('Deep parsing RSRC binaries, decoding VCTP Enums/Types, generating SVG flowcharts…');
+  const [da, db] = await Promise.all([fileToB64(FILE_A), fileToB64(FILE_B)]);
+  const r = await fetch('/api/diff/upload', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name_a:FILE_A.name,data_a:da,name_b:FILE_B.name,data_b:db})});
+  const j = await r.json();
+  hideStatus();
+  if (!r.ok) return showStatus('Error: ' + (j.detail || r.status));
+  renderReport(j);
+}
+
+async function comparePaths(){
+  const path_a = $('pathA').value.trim(), path_b = $('pathB').value.trim();
+  if (!path_a || !path_b) return showStatus('Enter full file paths for both VI-A and VI-B.');
+  showStatus('Deep analyzing local VIs, building flowcharts & call graph…');
+  const r = await fetch('/api/diff/paths', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path_a,path_b})});
+  const j = await r.json();
+  hideStatus();
+  if (!r.ok) return showStatus('Error: ' + (j.detail || r.status));
+  renderReport(j);
+}
+
+async function loadSample(){
+  showStatus('Loading realistic ATE v1 → v2 sample (flowcharts, State Enum diff, QMH, GM10 DLL)…');
+  const j = await (await fetch('/api/sample')).json();
+  hideStatus();
+  renderReport(j);
+}
+
+async function compareFolders(){
+  const dir_a = $('dirA').value.trim(), dir_b = $('dirB').value.trim();
+  if (!dir_a || !dir_b) return showStatus('Enter both folder paths.');
+  showStatus('Scanning both folders…');
+  const r = await fetch('/api/diff/folders', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({dir_a,dir_b})});
+  const j = await r.json();
+  hideStatus();
+  if (!r.ok) return showStatus('Error: ' + (j.detail || r.status));
+  const rows = j.files.map(f => `<tr><td><code>${esc(f.path)}</code></td><td><span class="badge b-${f.status}">${f.status}</span></td><td>${f.path_a&&f.path_b&&f.status==='modified'?`<button class="btn" style="padding:4px 9px;font-size:.75rem" onclick="$('pathA').value=${JSON.stringify(f.path_a)};$('pathB').value=${JSON.stringify(f.path_b)};comparePaths()">Deep Diff</button>`:''}</td></tr>`).join('');
+  $('folderOut').innerHTML = `<div class="row" style="margin-bottom:8px"><span class="pill">Total: ${j.summary.total}</span><span class="pill" style="color:#fde68a">Modified: ${j.summary.modified}</span><span class="pill ok">Added: ${j.summary.added}</span><span class="pill" style="color:#fca5a5">Removed: ${j.summary.removed}</span></div><table><thead><tr><th>Relative Path</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function openLVCompare(){
+  const path_a = $('pathA').value.trim() || CURRENT?.path_a || '';
+  const path_b = $('pathB').value.trim() || CURRENT?.path_b || '';
+  if (!path_a || !path_b) return showStatus('Use "Local Paths" with full disk paths to launch native LVCompare.');
+  const r = await fetch('/api/lvcompare', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path_a,path_b,lv_path:$('lvSelect').value})});
+  const j = await r.json();
+  showStatus(r.ok ? 'Launched NI LVCompare.exe!' : ('LVCompare error: ' + (j.detail || r.status)));
+}
+
+let NI_PAIRS = [], LB_CUR = null, LB_MODE = 'side';
+function openLightbox(idx){
+  const p = NI_PAIRS[idx];
+  if (!p) return;
+  LB_CUR = p;
+  $('lbTitle').textContent = p.label + (p.notes && p.notes.length ? ' — ' + p.notes[0] : '');
+  $('lightbox').classList.remove('hide');
+  setLbMode('side');
+}
+function closeLightbox(){ $('lightbox').classList.add('hide'); }
+function setLbMode(m){
+  LB_MODE = m;
+  const p = LB_CUR; if (!p) return;
+  ['lbSide','lbSwipe','lbDiff'].forEach(id => $(id).classList.add('hide'));
+  if (m === 'side') {
+    $('lbSide').classList.remove('hide');
+    $('lbSideA').src = p.img_a || ''; $('lbSideB').src = p.img_b || '';
+  } else if (m === 'swipe') {
+    $('lbSwipe').classList.remove('hide');
+    $('lbSwipeA').src = p.img_a || ''; $('lbSwipeB').src = p.img_b || '';
+    $('lbRange').value = 50; updateSwipe(50);
+  } else {
+    $('lbDiff').classList.remove('hide');
+    renderPixelDiff(p.img_a, p.img_b);
+  }
+}
+function updateSwipe(val){
+  $('lbSwipeTop').style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+  $('lbSwipeLine').style.left = val + '%';
+}
+function renderPixelDiff(srcA, srcB){
+  const cv = $('lbCanvas'), ctx = cv.getContext('2d');
+  if (!srcA || !srcB) { cv.width=400; cv.height=80; ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,400,80); ctx.fillStyle='#fca5a5'; ctx.font='14px Segoe UI'; ctx.fillText('Both VI-A and VI-B images required for pixel diff.', 20, 44); return; }
+  const ia = new Image(), ib = new Image();
+  let loaded = 0;
+  const go = () => {
+    if (++loaded < 2) return;
+    const w = Math.max(ia.naturalWidth, ib.naturalWidth);
+    const h = Math.max(ia.naturalHeight, ib.naturalHeight);
+    cv.width = w; cv.height = h;
+    const ca = document.createElement('canvas'), cb = document.createElement('canvas');
+    ca.width = cb.width = w; ca.height = cb.height = h;
+    const xa = ca.getContext('2d'), xb = cb.getContext('2d');
+    xa.fillStyle='#fff'; xa.fillRect(0,0,w,h); xa.drawImage(ia,0,0);
+    xb.fillStyle='#fff'; xb.fillRect(0,0,w,h); xb.drawImage(ib,0,0);
+    const da = xa.getImageData(0,0,w,h), db = xb.getImageData(0,0,w,h), out = ctx.createImageData(w,h);
+    let diffPx = 0;
+    for (let i=0; i<da.data.length; i+=4){
+      const d = Math.abs(da.data[i]-db.data[i]) + Math.abs(da.data[i+1]-db.data[i+1]) + Math.abs(da.data[i+2]-db.data[i+2]);
+      if (d > 35) {
+        diffPx++;
+        out.data[i]=255; out.data[i+1]=32; out.data[i+2]=160; out.data[i+3]=255; // glowing magenta diff!
+      } else {
+        const g = (db.data[i]*0.3 + db.data[i+1]*0.59 + db.data[i+2]*0.11);
+        out.data[i]=out.data[i+1]=out.data[i+2]=Math.min(255, g*0.35 + 16); out.data[i+3]=255;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    const pct = ((diffPx / Math.max(1, w*h))*100).toFixed(2);
+    $('lbDiffStat').textContent = `${diffPx.toLocaleString()} changed pixel(s) (${pct}% of ${w}×${h}) highlighted in magenta.`;
+  };
+  ia.onload = go; ib.onload = go; ia.src = srcA; ib.src = srcB;
+}
+
+let NI_REPORT_PATH = '', SNIP_KIND = 'all', SNIP_QUERY = '', SNIP_PAGE = 0, SNIP_PAGE_SIZE = 12, SNIP_SHOW_ALL = false;
+let REVIEW = { pairs: {} };
+let SNIP_SUMMARY_HTML = '', SNIP_CHANGES_HTML = '';
+
+function loadReview(rp){
+  try {
+    const raw = localStorage.getItem('lvdiff_review_' + rp);
+    REVIEW = raw ? JSON.parse(raw) : { pairs: {} };
+    if (!REVIEW.pairs) REVIEW.pairs = {};
+  } catch(e){ REVIEW = { pairs: {} }; }
+}
+function saveReview(){
+  if (!NI_REPORT_PATH) return;
+  try { localStorage.setItem('lvdiff_review_' + NI_REPORT_PATH, JSON.stringify(REVIEW)); } catch(e){}
+}
+function setPairStatus(id, label, status){
+  const cur = REVIEW.pairs[id] || { status:'', note:'', label };
+  cur.status = cur.status === status ? '' : status;
+  cur.label = label;
+  REVIEW.pairs[id] = cur;
+  saveReview();
+  renderSnippetList();
+}
+function setPairNote(id, label, note){
+  const cur = REVIEW.pairs[id] || { status:'', note:'', label };
+  cur.note = note;
+  cur.label = label;
+  REVIEW.pairs[id] = cur;
+  saveReview();
+}
+function filterSnipKind(k){ SNIP_KIND = k; SNIP_PAGE = 0; renderSnippetList(); }
+function filterSnipQuery(q){ SNIP_QUERY = (q||'').toLowerCase(); SNIP_PAGE = 0; renderSnippetList(); }
+function snipPage(d){ SNIP_PAGE = Math.max(0, SNIP_PAGE + d); renderSnippetList(); }
+function snipToggleAll(){ SNIP_SHOW_ALL = !SNIP_SHOW_ALL; SNIP_PAGE = 0; renderSnippetList(); }
+
+function renderSnippetList(){
+  const listEl = $('niPairsList');
+  if (!listEl) return;
+  const filtered = NI_PAIRS.map((p, idx) => ({p, idx})).filter(({p}) => {
+    if (SNIP_KIND !== 'all' && (p.kind||'changed') !== SNIP_KIND) return false;
+    if (SNIP_QUERY && !(p.text||'').includes(SNIP_QUERY) && !(p.label||'').toLowerCase().includes(SNIP_QUERY)) return false;
+    return true;
+  });
+  const total = filtered.length;
+  const start = SNIP_SHOW_ALL ? 0 : SNIP_PAGE * SNIP_PAGE_SIZE;
+  const end = SNIP_SHOW_ALL ? total : Math.min(total, start + SNIP_PAGE_SIZE);
+  const slice = filtered.slice(start, end);
+  if ($('snipCount')) $('snipCount').textContent = total ? `Showing ${start+1}–${end} of ${total} (filtered from ${NI_PAIRS.length})` : `0 matches (from ${NI_PAIRS.length})`;
+  const revCounts = Object.values(REVIEW.pairs||{});
+  if ($('snipRevStat')) $('snipRevStat').textContent = `✓ ${revCounts.filter(x=>x.status==='approved').length} approved · 🚩 ${revCounts.filter(x=>x.status==='flagged').length} flagged`;
+  listEl.innerHTML = slice.map(({p, idx}) => {
+    const rv = (REVIEW.pairs||{})[p.id] || {};
+    const cls = rv.status==='flagged' ? 'rev-flagged' : (rv.status==='approved' ? 'rev-approved' : '');
+    const kCls = p.kind==='added'?'b-added':(p.kind==='removed'?'b-removed':(p.kind==='moved'?'b-behavioral':'b-info'));
+    return `<div class="pair-card ${cls}">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <div><b>${esc(p.label)}</b> <span class="badge ${kCls}">${esc(p.kind||'changed')}</span></div>
+        <div class="row" style="gap:6px" onclick="event.stopPropagation()">
+          <button class="btn ${rv.status==='approved'?'ok':''}" style="padding:4px 9px;font-size:.75rem" onclick="setPairStatus(${esc(JSON.stringify(p.id))},${esc(JSON.stringify(p.label))},'approved')">✓ Approve</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem;${rv.status==='flagged'?'background:#991b1b;border-color:#ef4444;color:#fff':''}" onclick="setPairStatus(${esc(JSON.stringify(p.id))},${esc(JSON.stringify(p.label))},'flagged')">🚩 Flag Bug</button>
+        </div>
+      </div>
+      ${p.notes?`<ul style="margin:0 0 8px;padding-left:18px;font-size:.79rem;color:#cbd5e1">${p.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+      <div class="grid2" onclick="openLightbox(${idx})">
+        <div><small style="color:#94a3b8">VI-A (click image for Slider / Pixel-Diff)</small>${p.img_a?`<img src="${p.img_a}" />`:'<div style="color:var(--muted)">—</div>'}</div>
+        <div><small style="color:#94a3b8">VI-B (Modified)</small>${p.img_b?`<img src="${p.img_b}" />`:'<div style="color:var(--muted)">—</div>'}</div>
+      </div>
+      <div style="margin-top:8px" onclick="event.stopPropagation()"><textarea rows="2" placeholder="Reviewer note for this region (saved locally in browser)…" oninput="setPairNote(${esc(JSON.stringify(p.id))},${esc(JSON.stringify(p.label))},this.value)">${esc(rv.note||'')}</textarea></div>
+    </div>`;
+  }).join('') || `<div class="finding" style="color:var(--muted)">No snippet regions match your filter.</div>`;
+}
+
+async function generateNiReport(){
+  const path_a = $('pathA').value.trim() || CURRENT?.path_a || '';
+  const path_b = $('pathB').value.trim() || CURRENT?.path_b || '';
+  const functional_only = $('chkFuncOnly') ? $('chkFuncOnly').checked : true;
+  const auto_launch = $('chkAutoLv') ? $('chkAutoLv').checked : true;
+  hideAllAreas();
+  $('reportArea').classList.remove('hide');
+  activateResTab('snippets');
+  $('reportArea').scrollIntoView({behavior:'smooth'});
+  if (!path_a || !path_b) {
+    $('niSnipOut').innerHTML = `<div class="finding" style="border-color:rgba(245,158,11,.5);color:#fde68a">Provide two real <code>.vi</code> files in <b>Local Paths</b>, <b>Drag &amp; Drop</b>, or <b>Git Diff</b>, then click <b>Generate Original NI Report + Snippets</b>!</div>`;
+    return;
+  }
+  $('niSnipOut').innerHTML = `<div class="finding">⏳ Running official <code>LabVIEWCLI.exe CreateComparisonReport</code> ${functional_only?'(<b>Functional-Only:</b> -d -nofppos -nobdcosm -noattr)':''}… Auto-launch LabVIEW if needed (~15–120s for large 8 MB VIs).</div>`;
+  try {
+    const r = await fetch('/api/ni-report', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({path_a, path_b, lv_path:$('lvSelect').value, functional_only, auto_launch}),
+    });
+    const j = await r.json();
+    if (!r.ok) { $('niSnipOut').innerHTML = `<div class="finding" style="border-color:#ef4444;color:#fca5a5"><b>NI Report Error:</b> ${esc(j.detail || r.status)}</div>`; return; }
+    NI_PAIRS = j.pairs || [];
+    NI_REPORT_PATH = j.report_path || '';
+    SNIP_KIND = 'all'; SNIP_QUERY = ''; SNIP_PAGE = 0; SNIP_SHOW_ALL = false;
+    loadReview(NI_REPORT_PATH);
+    const modeTag = j.functional_only ? 'Functional-Only' : 'Full Diff';
+    const rescueTag = j.rescued ? ' · <span style="color:#fde68a">Rescued PNGs after late LabVIEW exit</span>' : '';
+    let html = `<div class="finding" style="border-color:#10b981;color:#6ee7b7;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span>✅ Captured <b>${j.pair_count||0} paired region(s)</b> (${j.total_pngs_found||0} PNGs on disk) · <b>${modeTag}</b> · port <code>${j.port_used||3363}</code>${rescueTag}</span>
+      ${j.report_exists?`<a class="btn ok" style="text-decoration:none;padding:6px 12px;font-size:.78rem" target="_blank" href="/api/ni-report/open?path=${encodeURIComponent(j.report_path)}">Open Full NI diff.html</a>`:''}
+    </div>`;
+    if (j.ni_changes && j.ni_changes.length) {
+      html += `<details class="stage-card"><summary style="cursor:pointer;font-weight:700;color:#67e8f9">Exact NI LabVIEW Object-Level Changes (${j.ni_changes.length})</summary><ul style="margin:6px 0;padding-left:18px;font-size:.82rem;line-height:1.55;max-height:240px;overflow:auto">${j.ni_changes.slice(0,120).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+    }
+    html += `<div class="stage-card">
+      <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <input type="text" placeholder="Filter snippets (e.g. 502, While Loop, error in)…" style="max-width:320px" oninput="filterSnipQuery(this.value)" />
+        <div class="row" style="gap:5px">
+          <button class="btn" style="padding:4px 9px;font-size:.75rem" onclick="filterSnipKind('all')">All</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem;color:#6ee7b7" onclick="filterSnipKind('added')">Added</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem;color:#fca5a5" onclick="filterSnipKind('removed')">Removed</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem;color:#a5f3fc" onclick="filterSnipKind('changed')">Changed</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem;color:#fde68a" onclick="filterSnipKind('moved')">Moved</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between;margin-top:8px;font-size:.79rem;color:#94a3b8">
+        <div><span id="snipCount"></span> · <span id="snipRevStat"></span></div>
+        <div class="row" style="gap:6px">
+          <button class="btn" style="padding:4px 9px;font-size:.75rem" onclick="snipPage(-1)">← Prev</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem" onclick="snipPage(1)">Next →</button>
+          <button class="btn" style="padding:4px 9px;font-size:.75rem" onclick="snipToggleAll()">Toggle Show All</button>
+        </div>
+      </div>
+    </div>
+    <div id="niPairsList"></div>`;
+    $('niSnipOut').innerHTML = html;
+    renderSnippetList();
+    initTools();
+  } catch(err) {
+    $('niSnipOut').innerHTML = `<div class="finding" style="border-color:#ef4444;color:#fca5a5">Request failed: ${esc(err)}</div>`;
+  }
+}
+
+async function runNativeVian(){
+  const config_path = $('vianCfgPath').value.trim();
+  if (!config_path) return $('vianNativeOut').innerHTML = `<div class="finding" style="color:#fde68a">Enter the full path to a saved <code>.viancfg</code> file first.</div>`;
+  $('vianNativeOut').innerHTML = `<div class="finding">⏳ Running official NI <code>RunVIAnalyzer</code> via <code>LabVIEWCLI</code>…</div>`;
+  const r = await fetch('/api/ni-vianalyzer', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({config_path, lv_path:$('lvSelect').value})});
+  const j = await r.json();
+  if (!r.ok) return $('vianNativeOut').innerHTML = `<div class="finding" style="border-color:#ef4444;color:#fca5a5">${esc(j.detail || r.status)}</div>`;
+  $('vianNativeOut').innerHTML = `<div class="finding" style="border-color:#10b981;color:#6ee7b7">✅ Official NI VI Analyzer report complete (port <code>${j.port_used}</code>). ${j.report_exists?`<a class="btn ok" style="text-decoration:none;padding:4px 10px;font-size:.76rem;margin-left:8px" target="_blank" href="/api/ni-report/open?path=${encodeURIComponent(j.report_path)}">Open NI HTML Report</a>`:''}</div>`;
+}
+
+async function loadGitRepo(){
+  const repo_path = $('gitRepo').value.trim();
+  if (!repo_path) return showStatus('Enter a local Git repository path.');
+  showStatus('Reading git branches & commits (read-only)…');
+  const r = await fetch('/api/git/repo', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({repo_path})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Git error: ' + (j.detail || r.status));
+  $('gitControls').classList.remove('hide');
+  const opts = [];
+  (j.branches||[]).forEach(b => opts.push(`<option value="${esc(b)}">[branch] ${esc(b)}</option>`));
+  (j.commits||[]).forEach(c => opts.push(`<option value="${esc(c.hash)}">${esc(c.short)} · ${esc(c.date)} · ${esc(c.subject.slice(0,52))}</option>`));
+  $('gitRefA').innerHTML = opts.join('');
+  $('gitRefB').innerHTML = opts.join('');
+  if (j.commits && j.commits.length >= 2) {
+    $('gitRefA').value = j.commits[1].hash;
+    $('gitRefB').value = j.commits[0].hash;
+  }
+}
+async function listGitChanges(){
+  const repo_path = $('gitRepo').value.trim(), ref_a = $('gitRefA').value, ref_b = $('gitRefB').value;
+  showStatus('Listing changed LabVIEW files between commits…');
+  const r = await fetch('/api/git/diff-list', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({repo_path,ref_a,ref_b})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Git error: ' + (j.detail || r.status));
+  if (!j.files.length) return $('gitFilesOut').innerHTML = `<div class="finding" style="color:var(--muted)">No LabVIEW (.vi/.ctl/.lvproj) changes between those refs.</div>`;
+  $('gitFilesOut').innerHTML = `<table><thead><tr><th>Status</th><th>Relative Path</th><th>Action</th></tr></thead><tbody>${j.files.map(f=>`<tr><td><span class="badge b-modified">${esc(f.status)}</span></td><td><code>${esc(f.path)}</code></td><td><button class="btn primary" style="padding:4px 10px;font-size:.75rem" onclick="diffGitVi(${esc(JSON.stringify(f.path))})">Deep Diff + Snippets</button></td></tr>`).join('')}</tbody></table>`;
+}
+async function diffGitVi(rel_path){
+  const repo_path = $('gitRepo').value.trim(), ref_a = $('gitRefA').value, ref_b = $('gitRefB').value;
+  showStatus('Extracting both revisions via git show & analyzing…');
+  const r = await fetch('/api/git/diff-vi', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({repo_path,ref_a,ref_b,rel_path})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Git diff error: ' + (j.detail || r.status));
+  $('pathA').value = j.path_a || '';
+  $('pathB').value = j.path_b || '';
+  renderReport(j);
+}
+
+let VIAN_FILTER = 'all';
+function gradeCls(s){ return s>=80?'g-good':(s>=60?'g-mid':'g-bad'); }
+function renderVianHeader(elId, tag, fn, va){
+  if (!va) { $(elId).innerHTML = ''; return; }
+  const bars = (va.categories||[]).map(c=>`<div style="margin:5px 0"><div style="display:flex;justify-content:space-between;font-size:.76rem"><span>${esc(c.category)}</span><b>${c.score}/100</b></div><div class="bar-wrap"><div class="${tag==='VI-A'?'bar-a':'bar-b'}" style="width:${c.score}%"></div></div></div>`).join('');
+  $(elId).innerHTML = `<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+    <div class="grade ${gradeCls(va.score)}">${esc(va.grade)}</div>
+    <div><div style="font:700 .7rem Consolas,monospace;color:#94a3b8">${tag} · VI ANALYZER</div><div style="font-weight:700">${esc(fn)}</div><div style="font-size:.82rem;color:#cbd5e1">Score: <b>${va.score}/100</b> · <span style="color:#fca5a5">${va.counts.fail} fail</span> · <span style="color:#fde68a">${va.counts.warn} warn</span> · <span style="color:#6ee7b7">${va.counts.pass} pass</span></div></div>
+  </div>${bars}`;
+}
+function filterVian(f){ VIAN_FILTER = f; renderVianTable(); }
+function renderVianTable(){
+  if (!CURRENT?.vi_analyzer_a || !CURRENT?.vi_analyzer_b) return;
+  const ca = Object.fromEntries(CURRENT.vi_analyzer_a.checks.map(c=>[c.id,c]));
+  const rows = CURRENT.vi_analyzer_b.checks.filter(cb => {
+    const a = ca[cb.id];
+    if (VIAN_FILTER==='all') return true;
+    return cb.status===VIAN_FILTER || (a && a.status===VIAN_FILTER);
+  }).map(cb => {
+    const a = ca[cb.id] || {status:'info', finding:'—'};
+    return `<tr>
+      <td><code>${esc(cb.id)}</code><div style="font-size:.72rem;color:var(--muted)">${esc(cb.category)}</div></td>
+      <td><b>${esc(cb.test)}</b><div style="font-size:.74rem;color:var(--muted)">Priority: ${esc(cb.priority.toUpperCase())}</div></td>
+      <td><span class="badge st-${a.status}">${a.status}</span><div style="font-size:.78rem;color:#cbd5e1;margin-top:3px">${esc(a.finding)}</div></td>
+      <td><span class="badge st-${cb.status}">${cb.status}</span><div style="font-size:.78rem;color:#e2e8f0;margin-top:3px">${esc(cb.finding)}</div></td>
+      <td style="font-size:.8rem;color:#a5f3fc">${esc(cb.recommendation)}</td>
+    </tr>`;
+  }).join('');
+  $('vianTable').innerHTML = `<table><thead><tr><th>Rule</th><th>Check</th><th>VI-A Result</th><th>VI-B Result</th><th>Exact Fix / Recommendation</th></tr></thead><tbody>${rows||'<tr><td colspan="5" style="color:var(--muted)">No checks match this filter.</td></tr>'}</tbody></table>`;
+}
+
+function renderViCard(tag, v){
+  const inv = v.subvi_inventory || {};
+  const arch = v.architecture || {};
+  const ex = v.execution || {};
+  const sp = v.spaghetti || {};
+  const iconHtml = v.icon_data_url ? `<img class="vi-icon" src="${v.icon_data_url}" alt="VI Icon" />` : `<div class="vi-icon-ph">${esc((v.rsrc_kind||'VI').slice(0,4))}</div>`;
+  const protos = (v.protocols||[]).map(p=>`<span class="chip chip-proto" title="${esc(p.evidence)}">${esc(p.protocol)}</span>`).join('') || `<span style="color:var(--muted);font-size:.8rem">None detected</span>`;
+  const spCls = (sp.score||0)>=70?'b-critical':((sp.score||0)>=45?'b-behavioral':'b-same');
+  return `
+    <div class="vi-hdr">${iconHtml}<div>
+      <div style="font:700 .7rem Consolas,monospace;color:#94a3b8">${tag} · LV ${esc(v.labview_version)} · ${(v.size_bytes/1024).toFixed(1)} KB${ex.revision_count!=null?' · Rev #'+ex.revision_count:''}${v.password_protected?' · LOCKED':''}</div>
+      <div style="font-size:1.05rem;font-weight:700;word-break:break-word">${esc(v.filename)}</div>
+      <span class="badge b-arch">${esc(arch.name||'Unknown')} (${arch.confidence||0}%)</span>
+      ${ex.complexity_tier?`<span class="badge b-info">${ex.complexity_score}/100 · ${esc(ex.complexity_tier)}</span>`:''}
+      ${sp.tier?`<span class="badge ${spCls}">Spaghetti: ${sp.score}/100 · ${esc(sp.tier)}</span>`:''}
+    </div></div>
+    ${v.description?`<div style="font-size:.82rem;color:#cbd5e1;background:rgba(4,9,20,.6);padding:8px 10px;border-radius:8px;margin-bottom:8px">${esc(v.description)}</div>`:''}
+    <div class="sub-lbl">Protocols &amp; Hardware (${(v.protocols||[]).length})</div><div>${protos}</div>
+    <div class="sub-lbl">Connected SubVIs (${(inv.subvis||[]).length}) ${inv.express_vis&&inv.express_vis.length?`· <span style="color:#fde68a">${inv.express_vis.length} Express VI UUIDs</span>`:''}</div><div>${chips((inv.subvis||[]).map(n=>{const c=(v.subvi_call_counts||{})[n]||1;return c>1?`${n} (×${c})`:n;}))}</div>
+    <div class="sub-lbl">TypeDefs / Libraries / DLLs</div><div>${chips([].concat(inv.controls_typedefs||[],inv.libraries||[],inv.dlls||[]))}</div>
+    <div class="sub-lbl">Front Panel Controls (${(v.fp_controls||[]).length})</div><div>${chips((v.fp_controls||[]).slice(0,18))}</div>
+    <div class="sub-lbl">Block Diagram Nodes</div><div>${chips(v.bd_elements||[])}</div>
+  `;
+}
+
+let FILE_SINGLE = null, IMPACT_DATA = null;
+bindDrop('dropSingle','fileSingle','lblSingle', f => FILE_SINGLE = f);
+
+async function analyzeSingleUpload(){
+  if (!FILE_SINGLE) return showStatus('Drop or select a single .vi / .ctl file first.');
+  showStatus('Explaining & auditing legacy VI…');
+  const data = await fileToB64(FILE_SINGLE);
+  const r = await fetch('/api/single/upload', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:FILE_SINGLE.name, data})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Error: ' + (j.detail || r.status));
+  renderSingleAudit(j);
+}
+async function analyzeSinglePath(overridePath){
+  const path = (overridePath || $('singlePath').value).trim();
+  if (!path) return showStatus('Enter the full local path to a .vi / .ctl file.');
+  $('singlePath').value = path;
+  showStatus('Explaining & auditing local legacy VI…');
+  const r = await fetch('/api/single/path', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Error: ' + (j.detail || r.status));
+  renderSingleAudit(j);
+}
+let SINGLE_AUDIT = null;
+function renderInstrumentCards(prof){
+  const protos = (prof?.protocols)||[];
+  const cms = (prof?.comm_state_machines)||[];
+  const devs = (prof?.instruments)||[];
+  let html = protos.map(p => `<div class="stage-card">
+    <h3 style="margin-top:0">${esc(p.name)}</h3>
+    <div style="font-size:.78rem;color:var(--muted)">Physical: ${esc(p.physical_layer||'')}</div>
+    <p style="font-size:.83rem;line-height:1.5;margin:6px 0">${esc(p.explanation||'')}</p>
+    <div class="sub-lbl">LabVIEW APIs</div><div>${chips(p.labview_apis||[])}</div>
+    <div class="sub-lbl">Resources</div><div>${chips(p.resources||[],'chip-proto')}</div>
+    ${(p.steps||[]).length?`<div class="sub-lbl">Detected Flow Steps</div><table style="font-size:.76rem"><tbody>${p.steps.map(s=>`<tr><td><b>${esc(s.step)}</b></td><td>${esc((s.evidence||[]).slice(0,2).join('; '))}</td></tr>`).join('')}</tbody></table>`:''}
+    ${(p.debug_tips||[]).length?`<div class="sub-lbl">Bench Debug Tips</div><ul style="margin:4px 0;padding-left:18px;font-size:.78rem;color:#cbd5e1">${p.debug_tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+  </div>`).join('') || `<div class="finding" style="color:var(--muted)">No hardware communication protocol detected.</div>`;
+  if (cms.length) html += `<div class="stage-card"><div class="sub-lbl" style="margin-top:0">Communication State Machines (exact VCTP Enum order)</div>${cms.map(c=>`<div><code>${esc(c.name)}</code>: ${chips(c.states,'chip-eq')}</div>`).join('')}</div>`;
+  if (devs.length) html += `<div class="stage-card"><div class="sub-lbl" style="margin-top:0">Detected Devices / Instruments</div>${devs.map(d=>`<div style="margin:4px 0"><b>${esc(d.device)}</b>: ${chips(d.evidence,'chip-proto')}</div>`).join('')}</div>`;
+  return html;
+}
+async function downloadSingleDocs(kind){
+  const p = SINGLE_AUDIT?.path || $('singlePath').value.trim();
+  if (!p) return showStatus('Save/specify a local VI path to generate downloadable documentation.');
+  showStatus('Generating detailed documentation…');
+  const r = await fetch('/api/docs/single', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path:p})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Docs error: ' + (j.detail || r.status));
+  const fp = kind==='md' ? j.md_path : j.html_path;
+  window.open('/api/docs/download?path=' + encodeURIComponent(fp), '_blank');
+}
+function renderSingleAudit(a){
+  SINGLE_AUDIT = a;
+  hideAllAreas();
+  $('singleArea').classList.remove('hide');
+  const v = a.vi, va = a.vi_analyzer, sp = a.spaghetti || {}, hw = a.hardware_io || {};
+  $('singleKpi').innerHTML = `
+    <div class="kpi"><b>${esc(va.grade)} (${va.score}/100)</b><small>VI Analyzer Grade</small></div>
+    <div class="kpi"><b>${sp.score??0}/100</b><small>${esc(sp.tier||'Clean')}</small></div>
+    <div class="kpi"><b>${v.subvi_count??0}</b><small>Named SubVIs</small></div>
+    <div class="kpi"><b>${sp.express_vi_count??0}</b><small>Express VI UUIDs</small></div>
+    <div class="kpi"><b>${sp.enum_count??0}</b><small>Enums / States</small></div>
+    <div class="kpi"><b>${(v.execution?.revision_count)??'—'}</b><small>Saved Revisions</small></div>
+  `;
+  const spReasons = (sp.reasons||[]).length ? `<ul>${sp.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>` : '<span style="color:#6ee7b7">Clean, compact VI!</span>';
+  $('s-overview').innerHTML = `<div class="grid2">
+    <div class="stage-card">${renderViCard('SINGLE VI', v)}</div>
+    <div class="stage-card">
+      <h3 style="margin-top:0">Spaghetti Debt &amp; Hardware I/O Map</h3>
+      <div class="sub-lbl">Why Spaghetti Score = ${sp.score??0}/100 (${esc(sp.tier||'Clean')})</div><div style="font-size:.82rem;color:#cbd5e1">${spReasons}</div>
+      <div class="sub-lbl">SCPI Commands</div><div>${chips(hw.scpi_commands||[])}</div>
+      <div class="sub-lbl">VISA / Serial / TCP</div><div>${chips(hw.visa_resources||[])}</div>
+      <div class="sub-lbl">Modbus / PLC</div><div>${chips(hw.modbus_refs||[])}</div>
+      <div class="sub-lbl">File Paths / Logs</div><div>${chips(hw.file_paths||[])}</div>
+      <div class="sub-lbl">Enums Found (${(v.enums||[]).length})</div><div style="max-height:180px;overflow:auto">${(v.enums||[]).map(e=>`<div style="margin:4px 0;font-size:.78rem"><code>${esc(e.name)}</code> (${e.values.length}): ${chips(e.values.slice(0,10),'chip-eq')}</div>`).join('')||'<span style="color:var(--muted)">None</span>'}</div>
+    </div>
+  </div>`;
+  $('s-inst').innerHTML = `<div class="svg-box">${a.instrument_svg||''}</div><div class="grid2" style="margin-top:12px">${renderInstrumentCards(a.instrument_profile)}</div><div class="sub-lbl">Mermaid sequenceDiagram</div><pre>${esc(a.instrument_mermaid||'')}</pre>`;
+  $('sFlowSvg').innerHTML = a.flowchart_svg || '';
+  $('sFlowMermaid').textContent = a.mermaid || '';
+  $('s-walk').innerHTML = (a.code_walkthrough||[]).map(s=>`<div class="stage-card"><div class="stage-hdr"><span>${esc(s.stage)}</span></div><div style="font-size:.85rem;line-height:1.55;color:#e2e8f0">${esc(s.detail)}</div></div>`).join('');
+  $('s-vian').innerHTML = `<table><thead><tr><th>Rule</th><th>Category</th><th>Test</th><th>Status</th><th>Finding</th><th>Fix</th></tr></thead><tbody>${va.checks.map(c=>`<tr><td><code>${esc(c.id)}</code></td><td>${esc(c.category)}</td><td><b>${esc(c.test)}</b></td><td><span class="badge st-${c.status}">${c.status}</span></td><td style="font-size:.8rem">${esc(c.finding)}</td><td style="font-size:.8rem;color:#a5f3fc">${esc(c.recommendation)}</td></tr>`).join('')}</tbody></table>`;
+  $('s-refactor').innerHTML = (a.refactor_plan||[]).map(p=>`<div class="finding" style="border-left:4px solid ${p.priority==='P0'?'#ef4444':(p.priority==='P1'?'#f59e0b':'#22d3ee')}"><div><span class="badge p-${p.priority}">${p.priority}</span> <b style="margin-left:6px">${esc(p.title)}</b> <span style="font-size:.74rem;color:var(--muted)">(${esc(p.area)})</span></div><div style="font-size:.84rem;margin-top:5px"><b>Action:</b> ${esc(p.action)}</div><div style="font-size:.79rem;color:#94a3b8;margin-top:3px"><b>Why:</b> ${esc(p.impact)}</div></div>`).join('') || '<div class="finding" style="color:#6ee7b7">No refactoring required!</div>';
+  $('singleArea').scrollIntoView({behavior:'smooth'});
+}
+
+async function runProjectImpact(){
+  const folder = $('impactFolder').value.trim();
+  if (!folder) return showStatus('Enter a LabVIEW project folder path.');
+  showStatus('Scanning all .vi / .ctl files & computing Who Calls This VI blast radius…');
+  const r = await fetch('/api/project/impact', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({folder})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Error: ' + (j.detail || r.status));
+  IMPACT_DATA = j;
+  $('reportArea').classList.add('hide'); $('singleArea').classList.add('hide');
+  $('impactArea').classList.remove('hide');
+  const s = j.summary;
+  $('impactKpi').innerHTML = `
+    <div class="kpi"><b>${s.total_files}</b><small>Files (${s.vis} VI / ${s.typedefs} CTL)</small></div>
+    <div class="kpi"><b>${s.entry_vis}</b><small>Top-Level Entry VIs</small></div>
+    <div class="kpi"><b>${s.edges}</b><small>Call Links</small></div>
+    <div class="kpi"><b>${s.orphan_vis}</b><small>Dead / Orphan VIs</small></div>
+    <div class="kpi"><b>${s.missing_count}</b><small>Missing Deps</small></div>
+    <div class="kpi"><b>${s.cycles_count}</b><small>Circular Cycles</small></div>
+  `;
+  $('impactSvg').innerHTML = j.graph_svg || '';
+  $('impactDrawer').classList.add('hide');
+  renderImpactTable();
+  $('impactMissing').innerHTML = j.missing_dependencies.length ? j.missing_dependencies.map(m=>`<div class="finding" style="padding:7px 10px"><code>${esc(m.dependency)}</code><div style="font-size:.76rem;color:var(--muted)">Used by: ${esc(m.referenced_by.slice(0,5).join(', '))}</div></div>`).join('') : '<div style="color:#6ee7b7;font-size:.84rem">Zero missing external dependencies!</div>';
+  $('impactCycles').innerHTML = j.cycles.length ? j.cycles.map(c=>`<div class="finding" style="padding:7px 10px;border-color:#ef4444">${esc(c.join(' → '))}</div>`).join('') : '<div style="color:#6ee7b7;font-size:.84rem">Zero circular SubVI dependencies!</div>';
+  $('impactArea').scrollIntoView({behavior:'smooth'});
+}
+function renderImpactTable(){
+  if (!IMPACT_DATA) return;
+  const q = ($('impactSearch').value||'').toLowerCase();
+  const rows = IMPACT_DATA.nodes.filter(n => !q || n.name.toLowerCase().includes(q) || n.rel_path.toLowerCase().includes(q));
+  $('impactBody').innerHTML = rows.map(n => {
+    const bCls = n.blast_radius>=4?'b-critical':(n.blast_radius>0?'b-behavioral':'b-same');
+    return `<tr style="cursor:pointer" onclick="showBlastDrawer(${esc(JSON.stringify(n.name))})">
+      <td><code>${esc(n.name)}</code><div style="font-size:.7rem;color:var(--muted)">${esc(n.rel_path)}${n.is_entry?' · <span style="color:#67e8f9">ENTRY</span>':''}${n.is_orphan?' · <span style="color:#fde68a">ORPHAN</span>':''}</div></td>
+      <td>${esc(n.kind)}</td>
+      <td>${n.direct_callers.length}</td>
+      <td><span class="badge ${bCls}">${n.blast_radius} caller(s)</span></td>
+      <td>${n.calls_count}</td>
+      <td>${esc(n.lv_version)}</td>
+      <td>${n.size_kb}</td>
+      <td><button class="btn" style="padding:4px 8px;font-size:.72rem" onclick="event.stopPropagation();document.querySelectorAll('.tabs .tab')[3].click();analyzeSinglePath(${esc(JSON.stringify(n.path))})">Explain VI</button></td>
+    </tr>`;
+  }).join('');
+}
+function showBlastDrawer(name){
+  const n = (IMPACT_DATA?.nodes||[]).find(x=>x.name===name);
+  if (!n) return;
+  $('impactDrawer').classList.remove('hide');
+  $('impactDrawer').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div><b style="font-size:1rem;color:#67e8f9">${esc(n.name)}</b> <span style="font-size:.78rem;color:var(--muted)">(${esc(n.rel_path)})</span></div>
+    <button class="btn ok" style="padding:5px 10px;font-size:.76rem" onclick="document.querySelectorAll('.tabs .tab')[3].click();analyzeSinglePath(${esc(JSON.stringify(n.path))})">Explain &amp; Audit This VI</button>
+  </div>
+  <div class="grid2" style="margin-top:8px">
+    <div><div class="sub-lbl">Direct Callers (${n.direct_callers.length})</div>${chips(n.direct_callers,'chip-rem')}</div>
+    <div><div class="sub-lbl">Indirect / Transitive Callers (${n.indirect_callers.length})</div>${chips(n.indirect_callers,'chip-eq')}</div>
+  </div>
+  <div style="margin-top:6px"><div class="sub-lbl">Calls Downstream (${n.calls.length})</div>${chips(n.calls,'chip-proto')}</div>`;
+}
+
+function renderReport(rep){
+  CURRENT = rep;
+  $('reportArea').classList.remove('hide');
+  const rb = $('riskBanner');
+  rb.className = 'risk ' + rep.risk;
+  rb.innerHTML = `<div>${esc(rep.verdict)}</div><span class="badge b-${rep.risk==='high'?'critical':(rep.risk==='medium'?'behavioral':'same')}">${rep.risk.toUpperCase()} RISK</span>`;
+
+  const c = rep.counts || {};
+  $('kpiRow').innerHTML = `
+    <div class="kpi"><b>${esc(c.grade_a??'—')} (${c.health_a??0}) → ${esc(c.grade_b??'—')} (${c.health_b??0})</b><small>VI Analyzer Health</small></div>
+    <div class="kpi"><b>${c.subvis_a??0} → ${c.subvis_b??0}</b><small>Connected SubVIs</small></div>
+    <div class="kpi"><b>${c.complexity_a??0} → ${c.complexity_b??0}</b><small>Complexity / 100</small></div>
+    <div class="kpi"><b>${c.enums_changed??0}</b><small>Enums / States Δ</small></div>
+    <div class="kpi"><b>${c.sections_changed??0}/${c.sections_total??0}</b><small>RSRC Sections Δ</small></div>
+    <div class="kpi"><b>${c.critical??0}</b><small>Critical Findings</small></div>
+  `;
+
+  // VI Analyzer & Improvise Plan
+  VIAN_FILTER = 'all';
+  renderVianHeader('vianHdrA', 'VI-A', rep.vi_a.filename, rep.vi_analyzer_a);
+  renderVianHeader('vianHdrB', 'VI-B', rep.vi_b.filename, rep.vi_analyzer_b);
+  renderVianTable();
+  $('improveBox').innerHTML = (rep.improvement_plan||[]).map(p => `
+    <div class="finding" style="border-left:4px solid ${p.priority==='P0'?'#ef4444':(p.priority==='P1'?'#f59e0b':'#22d3ee')}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div><span class="badge p-${p.priority}">${p.priority}</span> <b style="margin-left:6px">${esc(p.title)}</b></div>
+        <span style="font-size:.74rem;color:var(--muted)">${esc(p.area)}</span>
+      </div>
+      <div style="font-size:.84rem;color:#e2e8f0;margin-top:6px"><b>What to Modify / Improvise:</b> ${esc(p.action)}</div>
+      <div style="font-size:.79rem;color:#94a3b8;margin-top:3px"><b>Why / Impact:</b> ${esc(p.impact)}</div>
+    </div>`).join('') || `<div class="finding" style="color:#6ee7b7">No urgent modifications needed — both VIs passed static hygiene checks!</div>`;
+
+  $('cardA').innerHTML = renderViCard('VI-A (BASE)', rep.vi_a);
+  $('cardB').innerHTML = renderViCard('VI-B (TARGET)', rep.vi_b);
+
+  const ate = rep.ate_safety_sheet || {};
+  if ((ate.rows||[]).length || (ate.numeric_deltas||[]).length) {
+    const ndHtml = (ate.numeric_deltas||[]).map(d => `<tr class="${d.danger?'danger-row':''}"><td><code>${esc(d.unit.toUpperCase())}</code></td><td>${esc((d.values_a||[]).join(', ')||'—')}</td><td>${esc((d.values_b||[]).join(', ')||'—')}</td><td><b>${d.pct_change!=null?(d.pct_change>0?'+':'')+d.pct_change+'%':'—'}</b>${d.danger?' ⚠️':''}</td></tr>`).join('');
+    const rHtml = (ate.rows||[]).filter(r=>r.changed).map(r=>`<tr><td><b>${esc(r.category)}</b></td><td>${chips(r.removed,'chip-rem')}</td><td>${chips(r.added,'chip-add')}</td></tr>`).join('');
+    $('ateSheetBox').innerHTML = `<div class="stage-card" style="border-color:${ate.has_danger_jump?'#ef4444':'var(--border)'}">
+      <div class="stage-hdr"><span>ATE Hardware &amp; Safety Limit Diff Sheet</span>${ate.has_danger_jump?'<span class="badge b-critical">LIMIT JUMP ≥50%</span>':'<span class="badge b-info">CHECK</span>'}</div>
+      ${ndHtml?`<table><thead><tr><th>Unit</th><th>VI-A Values</th><th>VI-B Values</th><th>Max Δ%</th></tr></thead><tbody>${ndHtml}</tbody></table>`:''}
+      ${rHtml?`<table style="margin-top:8px"><thead><tr><th>Hardware / I/O</th><th>Removed from VI-A</th><th>Added in VI-B</th></tr></thead><tbody>${rHtml}</tbody></table>`:''}
+    </div>`;
+  } else {
+    $('ateSheetBox').innerHTML = '';
+  }
+
+  const dd = rep.deep_diffs || {};
+  const dmRow = (title, obj) => {
+    if (!obj || (!obj.added.length && !obj.removed.length)) return '';
+    return `<div class="finding"><b>${esc(title)}</b> (${obj.count_a} → ${obj.count_b}, ${obj.unchanged_count} unchanged)<div style="margin-top:5px">${obj.added.map(x=>`<span class="chip-add">+ ${esc(x)}</span>`).join('')}${obj.removed.map(x=>`<span class="chip-rem">− ${esc(x)}</span>`).join('')}</div></div>`;
+  };
+  $('deepMatrix').innerHTML = [
+    dmRow('Connected SubVIs Diff', dd.subvis),
+    dmRow('Protocols Diff', dd.protocols),
+    dmRow('Native DLLs Diff', dd.dlls),
+    dmRow('TypeDefs (.ctl) Diff', dd.controls_typedefs),
+    dmRow('Block Diagram API Nodes Diff', dd.bd_elements),
+    dmRow('Front Panel Controls Diff', dd.fp_controls),
+  ].filter(Boolean).join('') || `<div class="finding" style="color:#6ee7b7">Zero semantic differences detected across SubVIs, protocols, DLLs, or controls.</div>`;
+
+  $('findingsBox').innerHTML = (rep.findings||[]).map(f=>`<div class="finding"><span class="badge b-${f.severity}">${f.severity}</span> <b style="margin-left:6px">${esc(f.title)}</b><div style="color:#cbd5e1;font-size:.82rem;margin-top:4px">${esc(f.detail)}</div></div>`).join('') || '<div class="finding">No differences.</div>';
+  $('checkBox').innerHTML = (rep.checklist||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  $('explainBox').classList.add('hide');
+
+  // Blast Radius card (CONP / .ctl changes)
+  const br = rep.blast_radius;
+  if (br && (br.targets||[]).length) {
+    $('blastRadiusBox').innerHTML = `<div class="stage-card" style="border-color:${br.total_affected>0?'#ef4444':'var(--border)'}">
+      <div class="stage-hdr"><span>Connector Pane / TypeDef Blast Radius (${br.total_affected} Affected Caller VI(s))</span><span class="badge ${br.total_affected>0?'b-critical':'b-same'}">${esc(br.reason||'')}</span></div>
+      <table><thead><tr><th>Changed File</th><th>Direct Callers</th><th>Indirect Callers</th></tr></thead><tbody>${br.targets.map(t=>`<tr><td><code>${esc(t.name)}</code></td><td>${chips(t.direct_callers,'chip-rem')}</td><td>${chips(t.indirect_callers,'chip-eq')}</td></tr>`).join('')}</tbody></table>
+    </div>`;
+  } else {
+    $('blastRadiusBox').innerHTML = '';
+  }
+
+  // Instruments & Protocols tab
+  const idf = rep.instrument_diff || {};
+  $('instDiffBox').innerHTML = (idf.protocols_added?.length || idf.protocols_removed?.length || idf.instruments_added?.length || idf.instruments_removed?.length)
+    ? `<div class="finding"><b>Instrument &amp; Protocol Changes:</b> ${idf.protocols_added.map(x=>`<span class="chip-add">+ ${esc(x)}</span>`).join('')}${idf.protocols_removed.map(x=>`<span class="chip-rem">− ${esc(x)}</span>`).join('')}${idf.instruments_added.map(x=>`<span class="chip-add">+ Device: ${esc(x)}</span>`).join('')}${idf.instruments_removed.map(x=>`<span class="chip-rem">− Device: ${esc(x)}</span>`).join('')}</div>`
+    : `<div class="finding" style="color:var(--muted)">Same protocol set detected on both sides.</div>`;
+  $('instSvgA').innerHTML = rep.instrument_svg_a || '';
+  $('instSvgB').innerHTML = rep.instrument_svg_b || '';
+  $('instCardsBox').innerHTML = `<div><div class="sub-lbl" style="margin-top:0">VI-A Protocol Explanations</div>${renderInstrumentCards(rep.instrument_a)}</div><div><div class="sub-lbl" style="margin-top:0">VI-B Protocol Explanations</div>${renderInstrumentCards(rep.instrument_b)}</div>`;
+  $('instMmA').textContent = rep.instrument_mermaid_a || '';
+  $('instMmB').textContent = rep.instrument_mermaid_b || '';
+
+  // Flowcharts
+  const fc = rep.flowcharts || {};
+  $('fcTitleA').textContent = `VI-A Execution Flowchart · ${rep.vi_a.filename}`;
+  $('fcTitleB').textContent = `VI-B Execution Flowchart · ${rep.vi_b.filename}`;
+  $('fcBoxA').innerHTML = fc.svg_a || '';
+  $('fcBoxB').innerHTML = fc.svg_b || '';
+  $('mmA').textContent = fc.mermaid_a || '';
+  $('mmB').textContent = fc.mermaid_b || '';
+  zoomReset();
+
+  // Call graph
+  $('cgBox').innerHTML = fc.call_graph_svg || '';
+  const fmtLinker = lst => (lst && lst.length) ? `<table><thead><tr><th>Name</th><th>Kind</th><th>Scope</th><th>Calls</th></tr></thead><tbody>${lst.map(d=>`<tr><td><code>${esc(d.name)}</code></td><td>${esc(d.kind)}</td><td>${esc(d.scope)}</td><td>×${d.call_count||1}</td></tr>`).join('')}</tbody></table>` : `<div style="color:var(--muted);font-size:.82rem">No external dependencies.</div>`;
+  $('linkerA').innerHTML = fmtLinker(rep.vi_a.subvi_details);
+  $('linkerB').innerHTML = fmtLinker(rep.vi_b.subvi_details);
+
+  // 5-Stage Walkthrough
+  $('stageBox').innerHTML = (rep.stage_comparison||[]).map(st => `
+    <div class="stage-card ${st.changed?'chg':''}">
+      <div class="stage-hdr"><span>${esc(st.stage)}</span><span class="badge ${st.changed?'b-modified':'b-same'}">${st.changed?'CHANGED':'SAME'}</span></div>
+      <div class="grid2">
+        <div><div class="sub-lbl" style="margin-top:0">VI-A</div><div style="font-size:.84rem;line-height:1.5;color:#cbd5e1">${esc(st.vi_a)}</div></div>
+        <div><div class="sub-lbl" style="margin-top:0">VI-B</div><div style="font-size:.84rem;line-height:1.5;color:#e2e8f0">${esc(st.vi_b)}</div></div>
+      </div>
+    </div>`).join('');
+  const fmtCmts = arr => (arr && arr.length) ? arr.map(x=>`<div class="note-box">${esc(x)}</div>`).join('') : `<div style="color:var(--muted);font-size:.82rem">No Block Diagram free-label comments detected.</div>`;
+  $('cmtA').innerHTML = fmtCmts(rep.vi_a.bd_comments);
+  $('cmtB').innerHTML = fmtCmts(rep.vi_b.bd_comments);
+
+  // Enums, Types & Internals
+  const ed = dd.enums || [];
+  $('enumBox').innerHTML = ed.length ? `<table><thead><tr><th>Enum Name</th><th>Status</th><th>VI-A Values</th><th>VI-B Values</th><th>Added / Removed</th></tr></thead><tbody>${ed.map(e=>`<tr><td><code>${esc(e.name)}</code></td><td><span class="badge b-${e.status}">${e.status}</span></td><td>${chips(e.values_a,'chip-eq')}</td><td>${chips(e.values_b,'chip-eq')}</td><td>${e.added.map(x=>`<span class="chip-add">+${esc(x)}</span>`).join('')}${e.removed.map(x=>`<span class="chip-rem">−${esc(x)}</span>`).join('')||(!e.added.length?'—':'')}</td></tr>`).join('')}</tbody></table>` : `<div class="finding" style="color:var(--muted)">No Enum type descriptors found in VCTP.</div>`;
+
+  const tc = dd.type_counts || [];
+  const maxT = Math.max(1, ...tc.map(x=>Math.max(x.count_a,x.count_b)));
+  $('typeBox').innerHTML = tc.length ? `<table><thead><tr><th>Type</th><th>VI-A</th><th>VI-B</th><th>Δ</th></tr></thead><tbody>${tc.map(t=>`<tr><td><code>${esc(t.type)}</code></td><td>${t.count_a}<div class="bar-wrap"><div class="bar-a" style="width:${(t.count_a/maxT)*100}%"></div></div></td><td>${t.count_b}<div class="bar-wrap"><div class="bar-b" style="width:${(t.count_b/maxT)*100}%"></div></div></td><td style="color:${t.delta>0?'#6ee7b7':(t.delta<0?'#fca5a5':'#94a3b8')}">${t.delta>0?'+'+t.delta:t.delta}</td></tr>`).join('')}</tbody></table>` : `<div class="finding" style="color:var(--muted)">No VCTP type descriptors decoded.</div>`;
+
+  const sd = dd.typed_signals || {added:[],removed:[],common:[]};
+  $('sigBox').innerHTML = (sd.added.length||sd.removed.length||sd.common.length) ? `<div>${sd.added.map(x=>`<span class="chip-add">+ ${esc(x)}</span>`).join('')}${sd.removed.map(x=>`<span class="chip-rem">− ${esc(x)}</span>`).join('')}${sd.common.slice(0,22).map(x=>`<span class="chip-eq">${esc(x)}</span>`).join('')}</div>` : `<div class="finding" style="color:var(--muted)">No named typed signals decoded.</div>`;
+
+  $('secBody').innerHTML = (rep.section_diff||[]).map(s=>`<tr><td><code>${esc(s.section)}</code></td><td>${esc(s.label)}</td><td><span class="badge b-${s.status}">${s.status}</span></td><td>${s.size_a.toLocaleString()}</td><td>${s.size_b.toLocaleString()}</td><td style="color:${s.delta_bytes>0?'#6ee7b7':(s.delta_bytes<0?'#fca5a5':'#94a3b8')}">${s.delta_bytes>0?'+'+s.delta_bytes:s.delta_bytes}</td></tr>`).join('');
+  if (rep.text_diff && rep.text_diff.length){ $('xmlBox').classList.remove('hide'); $('xmlPre').textContent = rep.text_diff.join('\n'); } else { $('xmlBox').classList.add('hide'); }
+
+  $('reportArea').scrollIntoView({behavior:'smooth'});
+}
+
+async function runExplain(useCloud){
+  if (!CURRENT) return;
+  $('explainBox').classList.remove('hide');
+  $('explainPre').textContent = useCloud ? 'Asking Dost.ai Senior LabVIEW Architect…' : 'Generating offline architect review…';
+  const r = await fetch('/api/explain', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({report:CURRENT,use_cloud:useCloud})});
+  const j = await r.json();
+  $('explainPre').textContent = `[${j.source}]\n\n` + j.explanation;
+}
+
+async function exportFile(kind){
+  if (!CURRENT) return;
+  const r = await fetch('/api/export/' + (kind==='md'?'markdown':'html'), {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({report:CURRENT})});
+  const text = await r.text();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: kind==='md'?'text/markdown':'text/html'}));
+  a.download = `labview_deep_diff_v3.${kind==='md'?'md':'html'}`; a.click();
+}
+function exportJson(){
+  if (!CURRENT) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(CURRENT,null,2)], {type:'application/json'}));
+  a.download = 'labview_deep_diff_v3.json'; a.click();
+}
+
+async function runGrep(){
+  const folder = $('grepFolder').value.trim(), query = $('grepQuery').value.trim();
+  if (!folder || !query) return showStatus('Enter both a folder path and a search query.');
+  const sections = [...document.querySelectorAll('.grep-sec:checked')].map(el=>el.value);
+  showStatus('Searching decompressed binary sections across VIs…');
+  const r = await fetch('/api/grep', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({folder, query, regex:$('grepRegex').checked, case_sensitive:$('grepCase').checked, sections})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Grep error: ' + (j.detail || r.status));
+  hideAllAreas(); $('grepArea').classList.remove('hide');
+  $('grepMeta').innerHTML = `Scanned <b>${j.files_scanned}</b> files in <b>${j.elapsed_ms} ms</b> · Found <b>${j.total_hits}</b> hit(s) across <b>${j.files_matched}</b> file(s)${j.truncated?' (truncated)':''}<div style="font-size:.76rem;color:#64748b;margin-top:3px">${esc(j.note||'')}</div>`;
+  const hl = (ctx, m) => {
+    const eCtx = esc(ctx), eM = esc(m);
+    if (!eM) return eCtx;
+    return eCtx.split(eM).join(`<mark>${eM}</mark>`);
+  };
+  $('grepOut').innerHTML = (j.results||[]).map(f => `<details class="grep-file" open>
+    <summary><span><code>${esc(f.rel_path)}</code> <span class="badge b-info">${f.hit_count} hit(s)</span> ${Object.entries(f.sections||{}).map(([k,v])=>`<span class="chip">${esc(k)}: ${v}</span>`).join('')}</span>
+    <span class="row" style="gap:5px" onclick="event.stopPropagation()">
+      <button class="btn" style="padding:3px 8px;font-size:.72rem" onclick="setMode('single',document.querySelectorAll('.tabs .tab')[4]);analyzeSinglePath(${esc(JSON.stringify(f.path))})">Explain VI</button>
+      <button class="btn" style="padding:3px 8px;font-size:.72rem" onclick="$('pathA').value=${esc(JSON.stringify(f.path))};setMode('paths',document.querySelectorAll('.tabs .tab')[1])">Set as VI-A</button>
+      <button class="btn" style="padding:3px 8px;font-size:.72rem" onclick="$('pathB').value=${esc(JSON.stringify(f.path))};setMode('paths',document.querySelectorAll('.tabs .tab')[1])">Set as VI-B</button>
+    </span></summary>
+    <div style="margin-top:6px">${f.hits.slice(0,25).map(h=>`<div style="font-size:.78rem;padding:4px 0;border-top:1px solid rgba(148,163,184,.1)"><span class="badge b-same">${esc(h.section_label)}</span> <code style="color:#e2e8f0">${hl(h.context, h.match)}</code></div>`).join('')}</div>
+  </details>`).join('') || `<div class="finding" style="color:var(--muted)">No matches found.</div>`;
+}
+
+async function runGenerateDocs(){
+  const folder = $('docsFolder').value.trim();
+  if (!folder) return showStatus('Enter a LabVIEW project folder path.');
+  showStatus('Generating detailed Markdown + self-contained HTML documentation for all VIs…');
+  const r = await fetch('/api/docs/generate', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({folder})});
+  const j = await r.json(); hideStatus();
+  if (!r.ok) return showStatus('Docs error: ' + (j.detail || r.status));
+  hideAllAreas(); $('docsArea').classList.remove('hide');
+  const sm = j.summary || {};
+  $('docsOut').innerHTML = `
+    <div class="kpi-row">
+      <div class="kpi"><b>${j.vi_count}</b><small>VIs Documented</small></div>
+      <div class="kpi"><b>${esc(sm.avg_grade||'?')} (${sm.avg_health||0})</b><small>Avg Health</small></div>
+      <div class="kpi"><b>${j.elapsed_s}s</b><small>Elapsed</small></div>
+      <div class="kpi"><b>${(j.md_bytes/1024).toFixed(1)} KB</b><small>Markdown Size</small></div>
+      <div class="kpi"><b>${(j.html_bytes/1024).toFixed(1)} KB</b><small>HTML Size</small></div>
+    </div>
+    <div class="row" style="margin:10px 0">
+      <a class="btn ok" style="text-decoration:none" href="/api/docs/download?path=${encodeURIComponent(j.md_path)}">Download PROJECT_DOCUMENTATION.md</a>
+      <a class="btn primary" style="text-decoration:none" href="/api/docs/download?path=${encodeURIComponent(j.html_path)}">Download PROJECT_DOCUMENTATION.html</a>
+      <a class="btn" style="text-decoration:none" target="_blank" href="/api/docs/view?path=${encodeURIComponent(j.html_path)}">Preview HTML in New Tab</a>
+    </div>
+    <div class="sub-lbl">Output Paths (never inside source repo)</div>
+    <div style="font-size:.8rem"><code>${esc(j.md_path)}</code><br/><code>${esc(j.html_path)}</code></div>
+    <div class="sub-lbl">Protocols Found</div><div>${chips(Object.entries(sm.protocols||{}).map(([k,v])=>`${k} (${v})`),'chip-proto')}</div>
+    <div class="sub-lbl">Devices / Instruments Hinted</div><div>${chips(sm.instruments||[])}</div>
+    ${(j.failed||[]).length?`<div class="sub-lbl" style="color:#fca5a5">Failed Files (${j.failed.length})</div><pre>${esc(JSON.stringify(j.failed,null,2))}</pre>`:''}
+  `;
+}
+
+async function loadHistory(){
+  const q = ($('histQ')?.value||'').trim();
+  const r = await fetch('/api/history?limit=100&q=' + encodeURIComponent(q));
+  const j = await r.json();
+  hideAllAreas(); $('historyArea').classList.remove('hide');
+  $('trendBox').classList.add('hide');
+  $('histBody').innerHTML = (j.items||[]).map(it => `<tr>
+    <td>${esc(it.created_at)}</td>
+    <td><span class="badge b-info">${esc(it.kind)}</span></td>
+    <td><code>${esc(it.name_a||'')}</code>${it.name_b?' → <code>'+esc(it.name_b)+'</code>':''}</td>
+    <td><span class="badge b-${it.risk==='high'?'critical':(it.risk==='medium'?'behavioral':'same')}">${esc(it.risk||'')}</span></td>
+    <td>${it.health_a??'—'}${it.health_b!=null?' → '+it.health_b:''}</td>
+    <td>${it.spaghetti_a??'—'}${it.spaghetti_b!=null?' → '+it.spaghetti_b:''}</td>
+    <td class="row" style="gap:5px">
+      <button class="btn primary" style="padding:3px 8px;font-size:.72rem" onclick="reopenHistory(${it.id})">Reopen</button>
+      <button class="btn" style="padding:3px 8px;font-size:.72rem" onclick="showTrend(${esc(JSON.stringify(it.name_b||it.name_a||''))})">Trend</button>
+    </td>
+  </tr>`).join('') || `<tr><td colspan="7" style="color:var(--muted)">No history records yet. Run a diff or single-VI audit first!</td></tr>`;
+}
+async function reopenHistory(id){
+  const r = await fetch('/api/history/' + id);
+  const j = await r.json();
+  if (!r.ok) return showStatus('History reopen failed: ' + (j.detail || r.status));
+  hideAllAreas();
+  if (j.kind === 'single') renderSingleAudit(j.report);
+  else renderReport(j.report);
+}
+async function showTrend(name){
+  if (!name) return;
+  const r = await fetch('/api/history/trend?name=' + encodeURIComponent(name));
+  const j = await r.json();
+  const pts = j.points || [];
+  const box = $('trendBox');
+  box.classList.remove('hide');
+  if (pts.length < 2) {
+    box.innerHTML = `<b>Trend for <code>${esc(name)}</code></b>: ${pts.length} snapshot(s) — run more diffs/audits to plot a line chart.`;
+    return;
+  }
+  const w = 640, h = 150, pad = 24;
+  const xy = (i, v) => `${(pad + (i / (pts.length - 1)) * (w - 2 * pad)).toFixed(1)},${(h - pad - (Math.max(0, Math.min(100, v || 0)) / 100) * (h - 2 * pad)).toFixed(1)}`;
+  const hLine = pts.map((p, i) => xy(i, p.health)).join(' ');
+  const sLine = pts.map((p, i) => xy(i, p.spaghetti)).join(' ');
+  box.innerHTML = `<div class="row" style="justify-content:space-between"><b>Quality Trend: <code>${esc(name)}</code> (${pts.length} snapshots)</b><span><span style="color:#22c55e">● Health</span> &nbsp; <span style="color:#f43f5e">● Spaghetti</span></span></div>
+  <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w}px;height:auto;background:#02060d;border-radius:8px;margin-top:6px">
+    <polyline fill="none" stroke="#22c55e" stroke-width="2.2" points="${hLine}"/>
+    <polyline fill="none" stroke="#f43f5e" stroke-width="2.2" points="${sLine}"/>
+  </svg>`;
+}
+
+initTools();
+</script>
+
+<!-- INTERACTIVE SNIPPET LIGHTBOX (Side-by-Side / Swipe Before-After / Pixel-Diff Canvas) -->
+<div id="lightbox" class="lb-back hide" onclick="if(event.target===this)closeLightbox()">
+  <div class="lb-card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <b id="lbTitle" style="color:#67e8f9;font-size:.96rem">Diff Region</b>
+      <div class="row">
+        <button class="btn" onclick="setLbMode('side')">Side-by-Side</button>
+        <button class="btn primary" onclick="setLbMode('swipe')">Before/After Slider</button>
+        <button class="btn ok" onclick="setLbMode('diff')">Pixel-Diff Highlight</button>
+        <button class="btn" onclick="closeLightbox()">✕ Close</button>
+      </div>
+    </div>
+    <div id="lbSide" class="grid2">
+      <div><div class="sub-lbl" style="margin-top:0">VI-A (Original)</div><img id="lbSideA" style="width:100%;background:#fff;border-radius:8px" /></div>
+      <div><div class="sub-lbl" style="margin-top:0">VI-B (Modified)</div><img id="lbSideB" style="width:100%;background:#fff;border-radius:8px" /></div>
+    </div>
+    <div id="lbSwipe" class="hide">
+      <div class="swipe-wrap">
+        <img id="lbSwipeB" />
+        <div id="lbSwipeTop" class="swipe-top"><img id="lbSwipeA" /></div>
+        <div id="lbSwipeLine" class="swipe-line"></div>
+      </div>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <small style="color:#94a3b8">VI-A</small>
+        <input id="lbRange" type="range" min="0" max="100" value="50" style="width:360px" oninput="updateSwipe(this.value)" />
+        <small style="color:#94a3b8">VI-B</small>
+      </div>
+    </div>
+    <div id="lbDiff" class="hide" style="text-align:center">
+      <div id="lbDiffStat" style="color:#f472b6;font-size:.84rem;margin-bottom:8px"></div>
+      <canvas id="lbCanvas" style="max-width:100%;max-height:70vh;border-radius:8px;border:1px solid var(--border)"></canvas>
+    </div>
+  </div>
+</div>
+</body>
+</html>
