@@ -14,7 +14,10 @@
 |---|---|
 | ![Overview](assets/screen_overview.png) | ![Flowcharts](assets/screen_flowcharts.png) |
 | **Built-In VI Analyzer (27 Checks)** | **Instrument Protocols & Call Graph** |
+|---|---|
 | ![VI Analyzer](assets/screen_vianalyzer.png) | ![Instruments](assets/screen_instruments.png) |
+| **Original NI `LabVIEWCLI` Snippets** | **Pixel-Diff Highlight Canvas** |
+| ![NI Snippets](assets/screen_ni_snippets.png) | ![Pixel-Diff](assets/screen_pixeldiff.png) |
 
 `git diff` only says `Binary files a.vi and b.vi differ`. **LabVIEW Diff Studio v2** tells you:
 1. **Complete VI-A vs VI-B Inventory:** LabVIEW version, exact description, decoded **32×32 VI Icon PNG** (`icl8`/`ICON`), password-lock status (empty-MD5 aware), Front Panel controls, and Block Diagram API elements.
