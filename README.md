@@ -2,7 +2,10 @@
 
 [![CI Tests](https://github.com/kiran10299/LabVIEW-Diff-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/kiran10299/LabVIEW-Diff-Studio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-cyan.svg)](LICENSE)
+[![Live Showcase](https://img.shields.io/badge/Live%20Demo-kiranshivakumar.com-0ea5e9)](https://kiranshivakumar.com/labview-diff.html)
 
+> **Live Demo & Browser `.vi` Inspector:** [https://kiranshivakumar.com/labview-diff.html](https://kiranshivakumar.com/labview-diff.html)
+>
 > **Complete local-first NI LabVIEW engineering workbench — Diff, LabVIEW Binary Grep, Instrument Protocol Explanations & Flowcharts, Auto-Generated Project Docs (`.md` + `.html`), SQLite History & Trends, Blast Radius, Git Diff, Built-in VI Analyzer (27 static checks), and NI `CreateComparisonReport` Snippets with Pagination, Search & Review Flags.**
 
 ![LabVIEW Diff Studio Demo](assets/demo.gif)
